@@ -1,0 +1,262 @@
+---
+title: "Pydantic Validation: Fields, Constraints, and Validators"
+sidebarTitle: "Validation & Fields"
+description: "Add string length limits, numeric ranges, regex patterns, and custom business logic validators to your Pydantic model fields using Field and field_validator."
+---
+
+Pydantic validates types automatically — but real-world requirements go further. An email must follow a valid format. An age must be positive. A username must be 3 to 20 characters. A price cannot be negative. The `Field()` function and custom validators give you precise control over what data your models accept.
+
+---
+
+## The `Field` Function
+
+Import `Field` from `pydantic` and use it as the default value for any field to attach constraints:
+
+```python
+from pydantic import BaseModel, Field
+
+class User(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    age: int = Field(gt=0, le=120)
+    email: str
+
+user = User(name="Alice", age=30, email="alice@example.com")
+```
+
+Now `name` must be 1–100 characters and `age` must be between 1 and 120.
+
+---
+
+## String Constraints
+
+Control the length and format of string fields:
+
+```python
+from pydantic import BaseModel, Field
+
+class UserProfile(BaseModel):
+    username: str = Field(min_length=3, max_length=20)
+    bio: str = Field(max_length=500)
+    website: str = Field(pattern=r"^https?://.*")
+
+# Valid
+profile = UserProfile(
+    username="alice_dev",
+    bio="Python developer",
+    website="https://example.com"
+)
+
+# Invalid — username too short
+profile = UserProfile(username="ab", bio="Hi", website="https://x.com")
+# ValidationError: username must be at least 3 characters
+```
+
+| Constraint | Description |
+|-----------|-------------|
+| `min_length` | Minimum number of characters |
+| `max_length` | Maximum number of characters |
+| `pattern` | Regular expression the value must match |
+
+---
+
+## Numeric Constraints
+
+Control the range of numeric fields:
+
+```python
+from pydantic import BaseModel, Field
+
+class Product(BaseModel):
+    name: str
+    price: float = Field(gt=0)           # Greater than 0
+    quantity: int = Field(ge=0)          # Greater than or equal to 0
+    discount: float = Field(ge=0, le=1)  # Between 0 and 1
+
+product = Product(name="Widget", price=29.99, quantity=100, discount=0.15)
+```
+
+| Constraint | Meaning |
+|-----------|---------|
+| `gt` | Greater than |
+| `ge` | Greater than or equal to |
+| `lt` | Less than |
+| `le` | Less than or equal to |
+
+---
+
+## Default Values with `Field`
+
+Set defaults while also adding constraints:
+
+```python
+from pydantic import BaseModel, Field
+
+class APIConfig(BaseModel):
+    api_key: str
+    model: str = Field(default="gpt-4")
+    max_tokens: int = Field(default=1000, ge=1, le=4096)
+    temperature: float = Field(default=0.7, ge=0, le=2)
+
+# Only api_key is required
+config = APIConfig(api_key="sk-abc123")
+
+print(config.model)        # gpt-4
+print(config.max_tokens)   # 1000
+print(config.temperature)  # 0.7
+```
+
+---
+
+## Field Descriptions and Aliases
+
+Add documentation and alternative input names:
+
+```python
+from pydantic import BaseModel, Field
+
+class Product(BaseModel):
+    name: str = Field(..., min_length=2, max_length=50)
+    price: float = Field(..., gt=0)
+    stock: int = Field(default=0, ge=0)
+    category: str | None = Field(None)
+    product_name: str = Field(alias="name")
+```
+
+### Common `Field` Usage Patterns
+
+| Syntax | Meaning |
+|--------|---------|
+| `Field(...)` | Required field — the caller **must** provide a value |
+| `Field(None)` | Optional field — defaults to `None` if omitted |
+| `Field(default=value)` | Uses the given default when no input is provided |
+| `Field(alias="field_name")` | Accepts a different key in the input data |
+| `Field(description="...")` | Adds documentation that appears in JSON Schema output |
+
+---
+
+## Custom Validators
+
+When built-in constraints aren't enough, add custom validation logic using the `@field_validator` decorator:
+
+```python
+from pydantic import BaseModel, field_validator
+
+class User(BaseModel):
+    username: str
+
+    @field_validator("username")
+    def validate_username(cls, v):
+        if " " in v:
+            raise ValueError("Username cannot contain spaces")
+        return v.lower()  # Normalize to lowercase
+
+user = User(username="AliceSmith")
+print(user.username)  # alicesmith
+```
+
+The validator receives `cls` (the class, since no instance exists yet during validation) and `v` (the value being validated). Return the value to accept it, or raise `ValueError` to reject it.
+
+<Note>
+  Custom validators can also transform values — not just reject them. Normalizing to lowercase, stripping whitespace, or converting a string to a date are all valid uses.
+</Note>
+
+---
+
+## Real-World Example: Payment Form
+
+```python
+from pydantic import BaseModel, Field
+
+class PaymentForm(BaseModel):
+    card_number: str = Field(min_length=16, max_length=16)
+    expiry_month: int = Field(ge=1, le=12)
+    expiry_year: int = Field(ge=2024)
+    cvv: str = Field(min_length=3, max_length=4)
+    amount: float = Field(gt=0, description="Amount in USD")
+    currency: str = Field(default="USD", min_length=3, max_length=3)
+
+payment = PaymentForm(
+    card_number="1234567890123456",
+    expiry_month=12,
+    expiry_year=2025,
+    cvv="123",
+    amount=99.99
+)
+```
+
+---
+
+## Built-In Validated Types
+
+Pydantic provides validated types that go beyond basic Python types:
+
+```python
+from pydantic import BaseModel, EmailStr, HttpUrl, Field
+
+class User(BaseModel):
+    email: EmailStr  # Validates email format automatically
+
+class Link(BaseModel):
+    url: HttpUrl  # Must be a valid HTTP/HTTPS URL
+
+class Order(BaseModel):
+    items: list[str] = Field(min_length=1)  # At least one item required
+```
+
+---
+
+## JSON Schema Generation
+
+Pydantic can generate JSON Schema from your models — FastAPI uses this to produce automatic API documentation:
+
+```python
+from pydantic import BaseModel, Field
+
+class User(BaseModel):
+    name: str = Field(min_length=1, description="User's full name")
+    age: int = Field(ge=0, description="User's age in years")
+
+print(User.model_json_schema())
+```
+
+Output:
+
+```python
+{
+    'properties': {
+        'name': {'description': "User's full name", 'minLength': 1, 'type': 'string'},
+        'age': {'description': "User's age in years", 'minimum': 0, 'type': 'integer'}
+    },
+    'required': ['name', 'age'],
+    'title': 'User',
+    'type': 'object'
+}
+```
+
+---
+
+## Class Attributes in Pydantic Models
+
+Use `ClassVar` to declare class-level attributes that Pydantic should **not** treat as model fields:
+
+```python
+from typing import ClassVar
+from pydantic import BaseModel
+
+class Student(BaseModel):
+    school: ClassVar[str] = "ABC School"  # Not a model field
+    name: str
+    age: int
+
+student = Student(name="John", age=20)
+print(student.model_dump())
+# {'name': 'John', 'age': 20}  — school is absent
+```
+
+Without `ClassVar`, Pydantic would include `school` as a model field with a default value.
+
+| Declaration | Meaning in Pydantic |
+|-------------|---------------------|
+| `name: str` | Required model field |
+| `age: int = 18` | Model field with default value |
+| `school: ClassVar[str] = "ABC"` | Class attribute — not a field, not serialized |

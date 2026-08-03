@@ -1,0 +1,189 @@
+{
+  "projectType": "saas",
+  "projectName": "Python for AI",
+  "projectDescription": "A beginner-to-intermediate Python course built for AI development, covering language fundamentals, tooling, data processing, and Pydantic — with hands-on projects throughout.",
+  "theme": "palm",
+  "primaryColor": "#16A34A",
+  "lightColor": "#07C983",
+  "darkColor": "#15803D",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Course Overview",
+        "groups": [
+          {
+            "group": "Welcome",
+            "pages": [
+              "introduction/welcome",
+              "introduction/is-this-for-you",
+              "introduction/why-python",
+              "introduction/ai-assistants",
+              "route-map"
+            ]
+          },
+          {
+            "group": "Setup",
+            "pages": [
+              "getting-started/index",
+              "getting-started/what-is-python",
+              "getting-started/installing-python",
+              "getting-started/installing-python-windows",
+              "getting-started/installing-python-macos",
+              "getting-started/installing-python-linux",
+              "getting-started/vscode-introduction",
+              "getting-started/vscode-setup",
+              "getting-started/vscode-workspace",
+              "getting-started/first-python-file",
+              "getting-started/ipynb-notebooks",
+              "getting-started/ruff",
+              "getting-started/virtual-environments",
+              "getting-started/packages-and-pip",
+              "getting-started/interactive-python",
+              "getting-started/course-resources"
+            ]
+          },
+          {
+            "group": "uv",
+            "pages": [
+              "uv/index",
+              "uv/uv-intro",
+              "uv/virtual-env",
+              "uv/complete-setup"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Python",
+        "groups": [
+          {
+            "group": "Basics",
+            "pages": [
+              "basic-python/python-basics",
+              "basic-python/data-structures",
+              "basic-python/packing-unpacking",
+              "basic-python/functions",
+              "basic-python/modules-packages",
+              "basic-python/oop-classes",
+              "basic-python/exception-handling"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced-python/internals",
+              "advanced-python/comprehensions",
+              "advanced-python/functions",
+              "advanced-python/functional-programming",
+              "advanced-python/advanced-oop",
+              "advanced-python/context-mgmt",
+              "advanced-python/working-with-data",
+              "advanced-python/dotenv",
+              "advanced-python/async-programming",
+              "advanced-python/di",
+              "advanced-python/type-hints",
+              "advanced-python/data-class"
+            ]
+          },
+          {
+            "group": "Pydantic",
+            "pages": [
+              "pydantic/introduction",
+              "pydantic/type-hints",
+              "pydantic/your-first-model",
+              "pydantic/validation-and-fields",
+              "pydantic/nested-models",
+              "pydantic/pydantic-settings"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Projects & Tools",
+        "groups": [
+          {
+            "group": "Developer Tools",
+            "pages": [
+              "tools/index",
+              "tools/git/index",
+              "tools/git/version-control",
+              "tools/git/github-setup",
+              "tools/git/clone-create",
+              "tools/git/vscode-git",
+              "tools/environment/index",
+              "tools/environment/variables",
+              "tools/environment/dotenv"
+            ]
+          },
+          {
+            "group": "Project Structure",
+            "pages": [
+              "practical-python/index",
+              "practical-python/project-structure",
+              "practical-python/python-paths",
+              "practical-python/organizing-code",
+              "practical-python/project-handling"
+            ]
+          },
+          {
+            "group": "Weather Project",
+            "pages": [
+              "weather-project/index",
+              "weather-project/uv-intro",
+              "weather-project/virtual-env",
+              "weather-project/complete-setup",
+              "weather-project/weather-data-analysis-project"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Data & SQL",
+        "groups": [
+          {
+            "group": "SQL",
+            "pages": [
+              "sql/intro",
+              "sql/sqlite-ddl-dml",
+              "sql/sqlite-dbsetup",
+              "sql/dql",
+              "sql/joins",
+              "sql/adv-sql"
+            ]
+          },
+          {
+            "group": "Data Analysis",
+            "pages": [
+              "data-analysis/numpy",
+              "data-analysis/pandas",
+              "data-analysis/matplotlib",
+              "data-analysis/seaborn",
+              "data-analysis/visualization-guide"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Step-by-step Python setup for Windows, macOS, and Linux",
+    "Professional developer tooling (VS Code, uv, virtual environments, Git)",
+    "Python fundamentals: data structures, OOP, functions, error handling",
+    "Advanced Python: async programming, decorators, type hints, data classes",
+    "Pydantic for runtime data validation and AI-ready schemas",
+    "SQL and SQLite for data persistence",
+    "NumPy, Pandas, Matplotlib, and Seaborn for data analysis",
+    "Hands-on weather data analysis project",
+    "AI assistant tips integrated throughout the course"
+  ],
+  "publicApiSurface": [
+    "getting-started/* — environment setup and tooling",
+    "basic-python/* — Python language fundamentals",
+    "advanced-python/* — advanced language features",
+    "pydantic/* — data validation with Pydantic",
+    "tools/* — Git, environment variables, code quality",
+    "practical-python/* — project structure and organization",
+    "sql/* — SQL and SQLite database modules",
+    "data-analysis/* — NumPy, Pandas, visualization libraries"
+  ]
+}

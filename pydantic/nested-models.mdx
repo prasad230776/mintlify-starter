@@ -1,0 +1,291 @@
+---
+title: "Pydantic Nested Models and Complex Structures"
+sidebarTitle: "Nested Models"
+description: "Model real-world hierarchical data by embedding Pydantic models inside other models, handling lists of models, optional nesting, and self-referencing trees."
+---
+
+Real-world data rarely comes flat. An order contains items. A user has an address. A company has departments with employees. Pydantic handles nested structures naturally — you use one model as a field type in another, and Pydantic validates the entire hierarchy in one step.
+
+---
+
+## Models Inside Models
+
+Use one Pydantic model as a field type in another:
+
+```python
+from pydantic import BaseModel
+
+class OrderItem(BaseModel):
+    product_id: str
+    name: str
+    quantity: int
+    price: float
+
+class Order(BaseModel):
+    order_id: str
+    item: OrderItem  # Nested model
+
+# Create with nested data
+order = Order(
+    order_id="ORD-001",
+    item=OrderItem(
+        product_id="P1",
+        name="Widget",
+        quantity=2,
+        price=29.99
+    )
+)
+
+print(order.item.name)  # Widget
+```
+
+---
+
+## Creating from Dictionaries
+
+The real power of nested models appears when parsing JSON or dictionaries from APIs. Pydantic automatically converts the inner dictionary into a nested model instance:
+
+```python
+from pydantic import BaseModel
+
+class OrderItem(BaseModel):
+    product_id: str
+    name: str
+    quantity: int
+    price: float
+
+class Order(BaseModel):
+    order_id: str
+    item: OrderItem
+
+# Data from an API response (nested dict)
+data = {
+    "order_id": "ORD-001",
+    "item": {
+        "product_id": "P1",
+        "name": "Widget",
+        "quantity": 2,
+        "price": 29.99
+    }
+}
+
+# Pydantic validates everything, including nested data
+order = Order.model_validate(data)
+
+print(order.order_id)    # ORD-001
+print(order.item.name)   # Widget
+```
+
+---
+
+## Lists of Models
+
+Handle collections of nested objects with `list[ModelType]`:
+
+```python
+from pydantic import BaseModel
+
+class OrderItem(BaseModel):
+    product_id: str
+    name: str
+    quantity: int
+    price: float
+
+class Order(BaseModel):
+    order_id: str
+    customer_email: str
+    items: list[OrderItem]  # List of nested models
+
+order_data = {
+    "order_id": "ORD-001",
+    "customer_email": "customer@example.com",
+    "items": [
+        {"product_id": "P1", "name": "Widget", "quantity": 2, "price": 29.99},
+        {"product_id": "P2", "name": "Gadget", "quantity": 1, "price": 49.99}
+    ]
+}
+
+order = Order(**order_data)
+
+print(f"Order {order.order_id}")
+for item in order.items:
+    print(f"  - {item.name}: {item.quantity} x ${item.price}")
+```
+
+Output:
+
+```
+Order ORD-001
+  - Widget: 2 x $29.99
+  - Gadget: 1 x $49.99
+```
+
+---
+
+## Optional Nested Models
+
+Make nested models optional using `ModelType | None = None`:
+
+```python
+from pydantic import BaseModel
+
+class Discount(BaseModel):
+    code: str
+    percent: float
+
+class Order(BaseModel):
+    order_id: str
+    total: float
+    discount: Discount | None = None  # Optional nested model
+
+# Works without discount
+order = Order(order_id="ORD-001", total=99.99)
+print(order.discount)  # None
+
+# Works with discount provided as a dict — Pydantic converts it
+order = Order(
+    order_id="ORD-002",
+    total=99.99,
+    discount={"code": "SAVE20", "percent": 20.0}
+)
+print(order.discount.code)  # SAVE20
+```
+
+---
+
+## Deep Nesting
+
+You can nest as many levels as your data requires:
+
+```python
+from pydantic import BaseModel
+
+class Address(BaseModel):
+    street: str
+    city: str
+    country: str
+
+class Customer(BaseModel):
+    name: str
+    email: str
+    billing_address: Address
+    shipping_address: Address | None = None
+
+class OrderItem(BaseModel):
+    product_id: str
+    name: str
+    quantity: int
+    price: float
+
+class Order(BaseModel):
+    order_id: str
+    customer: Customer
+    items: list[OrderItem]
+    notes: str | None = None
+
+# Complex nested data from an API
+data = {
+    "order_id": "ORD-123",
+    "customer": {
+        "name": "Alice Smith",
+        "email": "alice@example.com",
+        "billing_address": {
+            "street": "123 Main St",
+            "city": "Amsterdam",
+            "country": "Netherlands"
+        }
+    },
+    "items": [
+        {"product_id": "SKU-001", "name": "Widget", "quantity": 3, "price": 19.99}
+    ]
+}
+
+order = Order.model_validate(data)
+print(order.customer.billing_address.city)  # Amsterdam
+```
+
+---
+
+## Converting Nested Models
+
+When you call `model_dump()`, all nested models are converted recursively:
+
+```python
+from pydantic import BaseModel
+
+class OrderItem(BaseModel):
+    name: str
+    price: float
+
+class Order(BaseModel):
+    order_id: str
+    item: OrderItem
+
+order = Order(
+    order_id="ORD-001",
+    item=OrderItem(name="Widget", price=29.99)
+)
+
+data = order.model_dump()
+print(data)
+# {'order_id': 'ORD-001', 'item': {'name': 'Widget', 'price': 29.99}}
+```
+
+---
+
+## Common Patterns
+
+<AccordionGroup>
+  <Accordion title="Reusing models across your codebase">
+    Define small, reusable models and compose them into larger structures:
+
+    ```python
+    class Money(BaseModel):
+        amount: float
+        currency: str = "USD"
+
+    class Product(BaseModel):
+        name: str
+        price: Money
+
+    class Invoice(BaseModel):
+        items: list[Product]
+        subtotal: Money
+        tax: Money
+        total: Money
+    ```
+  </Accordion>
+  <Accordion title="Self-referencing models (trees and hierarchies)">
+    Use `from __future__ import annotations` to reference the model inside its own definition:
+
+    ```python
+    from __future__ import annotations
+    from pydantic import BaseModel
+
+    class Comment(BaseModel):
+        text: str
+        author: str
+        replies: list[Comment] = []
+
+    comment = Comment(
+        text="Great article!",
+        author="Alice",
+        replies=[
+            Comment(text="Thanks!", author="Bob")
+        ]
+    )
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Summary
+
+| Pattern | How it works |
+|---------|-------------|
+| Single nested model | Declare `field: ModelType` — Pydantic converts dicts automatically |
+| List of models | Declare `field: list[ModelType]` — each item in the list is validated |
+| Optional nested model | Declare `field: ModelType \| None = None` — absent means `None` |
+| Deep nesting | Chain models any number of levels deep |
+| Serialization | `model_dump()` recursively converts the entire hierarchy to a dict |

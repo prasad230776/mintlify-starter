@@ -1,0 +1,165 @@
+---
+title: "Using .env Files to Load Secrets Automatically"
+sidebarTitle: "Dotenv Files"
+description: "Install python-dotenv, create a .env file for your secrets, load variables in one line of Python, and learn the .env.example pattern for team projects."
+---
+
+A `.env` file is a plain text file that sits in your project folder and stores your environment variables. Instead of running `export` commands every time you open a new terminal, you write your variables once in `.env` and load them automatically whenever your script starts. It's the standard approach for local development in virtually every Python project.
+
+## Basic setup
+
+### 1. Install python-dotenv
+
+```bash
+pip install python-dotenv
+```
+
+### 2. Create your .env file
+
+Create a file named exactly `.env` (with the dot, no extension) in your project's root folder:
+
+```bash
+# .env
+API_KEY=sk-1234567890abcdef
+DATABASE_URL=sqlite:///myapp.db
+DEBUG=True
+```
+
+Note the format rules:
+- One variable per line
+- No spaces around the `=` sign
+- No quotes (unless quotes are actually part of the value)
+- Use `#` to add comments
+
+### 3. Load it in Python
+
+Add these two lines near the top of your script, before any code that needs the variables:
+
+```python
+from dotenv import load_dotenv
+import os
+
+# Load all variables from .env into the environment
+load_dotenv()
+
+# Now read them just like normal environment variables
+api_key = os.environ.get('API_KEY')
+debug = os.environ.get('DEBUG')
+
+print(f"API Key loaded: {'yes' if api_key else 'no'}")
+print(f"Debug mode: {debug}")
+```
+
+That's the complete workflow. `load_dotenv()` reads your `.env` file and adds every variable to the process environment, making them available through `os.environ.get()` as if you had exported them in your terminal.
+
+## Critical: Add .env to your .gitignore
+
+<Warning>
+  **Never commit your `.env` file to Git.** It contains your real secrets. If you push it to GitHub — even a private repository — treat every key in it as compromised and rotate them immediately.
+
+  Add `.env` to your `.gitignore` right now:
+  ```
+  # .gitignore
+  .env
+  .venv/
+  __pycache__/
+  ```
+</Warning>
+
+## Complete real-world example
+
+Here's a complete pattern for a script that calls an AI API:
+
+```python
+# app.py
+from dotenv import load_dotenv
+import os
+import requests
+
+# Load environment variables — always do this first
+load_dotenv()
+
+# Get the API key — fail loudly if it's missing
+API_KEY = os.environ.get('OPENAI_API_KEY')
+
+if not API_KEY:
+    print("Error: OPENAI_API_KEY is not set. Add it to your .env file.")
+    exit(1)
+
+# Use the API key safely
+headers = {"Authorization": f"Bearer {API_KEY}"}
+# ... make your API calls
+```
+
+Your `.env` file for this script:
+
+```bash
+# .env
+OPENAI_API_KEY=sk-your-actual-key-here
+MODEL=gpt-3.5-turbo
+MAX_TOKENS=100
+```
+
+## Share what variables are needed with .env.example
+
+When you share a project with collaborators — or post it to GitHub — they need to know which environment variables to set, but they don't need your actual values. Create a `.env.example` file (this one you **do** commit to Git):
+
+```bash
+# .env.example
+# Copy this file to .env and fill in your real values
+
+OPENAI_API_KEY=your-openai-api-key-here
+MODEL=gpt-3.5-turbo
+MAX_TOKENS=100
+DATABASE_URL=your-database-url-here
+DEBUG=True
+```
+
+Anyone who clones your project can copy `.env.example` to `.env` and fill in their own credentials:
+
+```bash
+cp .env.example .env
+# Then open .env and replace the placeholder values with real keys
+```
+
+## Common patterns for AI projects
+
+```bash
+# .env — full example for a typical AI application
+
+# AI API keys
+OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...
+
+# External services
+GITHUB_TOKEN=ghp_...
+WEATHER_API_KEY=abc123...
+
+# Database
+DATABASE_URL=sqlite:///local.db
+
+# Application config
+DEBUG=True
+PORT=8000
+LOG_LEVEL=INFO
+```
+
+## Best practices checklist
+
+1. **Call `load_dotenv()` early** — Put it at the very top of your main script, before any code that reads environment variables
+2. **Use defaults for optional settings** — `os.environ.get('PORT', '8000')` avoids crashes when a variable isn't set
+3. **Always check your `.gitignore`** — Verify that `.env` is listed before your first push
+4. **Keep `.env.example` up to date** — When you add a new variable, add a placeholder entry to `.env.example` too
+5. **Store only configuration** — Don't put code logic or large data in `.env` files
+
+## What's next?
+
+You now know how to protect your secrets properly. Ready to take your Python tooling to the next level with modern package management?
+
+<Card
+  title="Modern Python Tools"
+  icon="rocket"
+  href="/uv/index"
+>
+  Discover uv — the faster, simpler way to manage packages and dependencies
+</Card>

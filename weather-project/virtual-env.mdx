@@ -1,0 +1,195 @@
+---
+title: "Virtual Environments with uv: Create and Manage Projects"
+sidebarTitle: "Virtual Environments"
+description: "Create uv projects from scratch, understand pyproject.toml and uv.lock, add packages, run scripts with uv run, and work with existing requirements.txt projects."
+---
+
+A virtual environment is an isolated directory that contains its own Python installation and packages. Every project gets its own environment, so installing a new package for one project never breaks another. `uv` handles virtual environments automatically — you rarely need to think about them directly.
+
+## Creating a new project
+
+Start any new Python project with `uv init`:
+
+```bash
+# Create the project and navigate into it
+uv init ai-assistant
+cd ai-assistant
+```
+
+`uv init` creates a complete project scaffold:
+
+```
+ai-assistant/
+├── .gitignore        # Pre-configured to ignore .venv/, .env, etc.
+├── .python-version   # Pins the Python version for this project
+├── pyproject.toml    # Project configuration and dependency list
+├── README.md         # Project documentation
+└── main.py           # Starter script
+```
+
+<Note>
+  The `.venv` folder and `uv.lock` file are created automatically the first time you run `uv add` to install a package. You don't need to create them manually.
+</Note>
+
+## Understanding pyproject.toml
+
+`pyproject.toml` is your project's single source of truth. It replaces `requirements.txt`, `setup.py`, and all the other configuration files you might have seen:
+
+```toml
+[project]
+name = "ai-assistant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+```
+
+As you add packages, `uv` updates the `dependencies` list automatically. You never edit it by hand.
+
+## Adding packages
+
+Use `uv add` to install a package and register it as a dependency:
+
+```bash
+# Add a single package
+uv add requests
+
+# Add multiple packages at once
+uv add pandas numpy matplotlib
+
+# Add development-only dependencies (not needed in production)
+uv add --dev pytest black
+```
+
+After adding packages, `pyproject.toml` updates to reflect the new dependencies:
+
+```toml
+[project]
+name = "ai-assistant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.32.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0.0",
+    "black>=24.0.0",
+]
+```
+
+## The lock file
+
+When you add packages, `uv` creates `uv.lock` — a file that pins the exact version of every package, including transitive dependencies:
+
+```toml
+# uv.lock (auto-generated — don't edit manually)
+version = 1
+requires-python = ">=3.12"
+
+[[package]]
+name = "requests"
+version = "2.32.3"
+dependencies = [
+    { name = "certifi" },
+    { name = "charset-normalizer" },
+]
+```
+
+Commit `uv.lock` to your repository. When a colleague clones your project and runs `uv sync`, they get exactly the same package versions you used — no "works on my machine" problems.
+
+## Running your code
+
+You have three options for running Python inside a `uv` project:
+
+```bash
+# Option 1: uv run (recommended — always uses the right Python)
+uv run python main.py
+
+# Option 2: Activate the virtual environment manually, then run normally
+source .venv/bin/activate    # macOS / Linux
+# or
+.venv\Scripts\activate       # Windows PowerShell
+python main.py
+
+# Option 3: Call the virtual environment's Python directly
+.venv/bin/python main.py     # macOS / Linux
+```
+
+<Tip>
+  Use `uv run` — it always picks the correct Python from your virtual environment without any activation step. It's one less thing to remember and eliminates a common source of errors.
+</Tip>
+
+## All uv commands at a glance
+
+```bash
+# Project management
+uv init project-name        # Create a new project
+uv add package-name         # Install a package and add it to pyproject.toml
+uv remove package-name      # Uninstall a package and remove it from pyproject.toml
+uv sync                     # Install all dependencies from pyproject.toml + uv.lock
+
+# Running code
+uv run python script.py     # Run a script in the project environment
+
+# Package inspection
+uv pip list                 # Show all installed packages
+uv add --upgrade package    # Update a package to its latest version
+
+# Python version management
+uv python install 3.12      # Download and install Python 3.12
+uv python install 3.11      # Install another version alongside it
+```
+
+## Working with existing projects
+
+Have a project that uses `requirements.txt` instead of `pyproject.toml`? `uv` handles it:
+
+```bash
+# Install everything from requirements.txt using uv's speed
+uv pip install -r requirements.txt
+
+# Or migrate: import requirements.txt into a proper pyproject.toml
+uv add -r requirements.txt
+```
+
+## Virtual environment details
+
+Understanding what `uv` creates in `.venv`:
+
+- **Created automatically** on your first `uv add` command
+- **No activation needed** when you use `uv run`
+- **Always in the project directory** — one `.venv` per project
+- **Detected by VS Code** automatically — it switches to the right Python interpreter
+- **Already in `.gitignore`** — `uv init` adds it so you never accidentally commit it
+
+## Advanced: global tools and scripts
+
+```bash
+# Install a CLI tool globally (available everywhere, not just one project)
+uv tool install black
+uv tool install mypy
+
+# Add custom project commands to pyproject.toml
+[project.scripts]
+start = "ai_assistant.main:run"
+```
+
+## What's next?
+
+See the complete project setup workflow — every step you should follow when starting any new Python project.
+
+<Card
+  title="Complete Project Setup"
+  icon="flag-checkered"
+  href="/weather-project/complete-setup"
+>
+  Follow the full checklist from new project to GitHub repository
+</Card>

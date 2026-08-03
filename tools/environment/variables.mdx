@@ -1,0 +1,134 @@
+---
+title: "Environment Variables: How Python Reads Configuration"
+sidebarTitle: "Variables"
+description: "Understand how environment variables work, how to set them in your terminal, and how to read them in Python using the os module with safe defaults."
+---
+
+Environment variables are settings that live in your operating system, not inside your code. Your Python program can read them at runtime, which means you can change configuration — like which API key to use or which database to connect to — without ever touching the source code.
+
+## The problem they solve
+
+Consider what happens when you hardcode sensitive values directly in your script:
+
+```python
+# BAD: Never hardcode sensitive data in your source files!
+api_key = "sk-1234567890abcdef"   # Anyone who reads this file can steal it
+database = "production_database"  # You'd need to edit code to change environments
+```
+
+This creates three serious problems:
+
+- **Your secrets are visible** in the code — to collaborators, on GitHub, in screenshots
+- **You can't share your code safely** without first removing or masking the values
+- **Configuration is locked** — changing a setting means changing and redeploying code
+
+## How environment variables solve this
+
+Environment variables live in your system, completely separate from your files:
+
+```python
+import os
+
+# Read values from the environment at runtime
+api_key = os.environ.get('API_KEY')
+database = os.environ.get('DATABASE_NAME', 'default.db')
+
+print(f"Using database: {database}")
+```
+
+Your code contains no sensitive data at all — it just asks the system for the value by name.
+
+## Setting environment variables in your terminal
+
+You can set environment variables temporarily for a single terminal session:
+
+```bash
+# macOS / Linux
+export API_KEY=sk-1234567890abcdef
+python app.py
+
+# Windows Command Prompt
+set API_KEY=sk-1234567890abcdef
+python app.py
+
+# Windows PowerShell
+$env:API_KEY="sk-1234567890abcdef"
+python app.py
+```
+
+<Warning>
+  Variables set this way disappear when you close the terminal. Every new terminal session starts fresh. For a more practical solution, use `.env` files — covered on the next page.
+</Warning>
+
+## Reading environment variables in Python
+
+The `os` module gives you three ways to read environment variables, each suited to different situations:
+
+```python
+import os
+
+# Method 1: Get with a default value (safest for optional settings)
+api_key = os.environ.get('API_KEY', 'demo-key')
+
+# Method 2: Check existence before reading (good for conditional logic)
+if 'API_KEY' in os.environ:
+    api_key = os.environ['API_KEY']
+else:
+    print("No API key found — running in demo mode")
+
+# Method 3: Read directly — raises KeyError if the variable is missing
+api_key = os.environ['API_KEY']   # Will crash if API_KEY isn't set
+```
+
+Use **Method 1** for optional settings that have sensible defaults. Use **Method 3** for required values where you want the program to fail loudly if the variable isn't set.
+
+## Common environment variables in AI projects
+
+You'll see these patterns constantly when working with AI tools and APIs:
+
+```bash
+# API keys for AI services
+OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...
+GITHUB_TOKEN=ghp_...
+
+# Database connection
+DATABASE_URL=sqlite:///local.db
+REDIS_URL=redis://localhost:6379
+
+# Application settings
+DEBUG=True
+PORT=8000
+LOG_LEVEL=INFO
+
+# File paths
+LOG_DIR=/var/log/myapp
+UPLOAD_FOLDER=/tmp/uploads
+```
+
+## Important rules to remember
+
+- Environment variables are **always strings** — if you need a number, convert it with `int()` or `float()`
+- Names use **UPPERCASE by convention** — `API_KEY` not `api_key`
+- Values are **specific to each machine** — your laptop and a server will have different values
+- Variables set in a terminal session **don't persist** when you open a new terminal
+
+```python
+# Converting string environment variables to other types
+import os
+
+port = int(os.environ.get('PORT', '8000'))        # Convert to int
+debug = os.environ.get('DEBUG', 'False') == 'True'  # Convert to bool
+```
+
+## What's next?
+
+Setting variables manually every time you open a terminal is impractical. `.env` files give you a much better workflow — write your variables once and load them automatically every time your script runs.
+
+<Card
+  title="Using .env Files"
+  icon="file-shield"
+  href="/tools/environment/dotenv"
+>
+  Load your variables automatically with python-dotenv
+</Card>

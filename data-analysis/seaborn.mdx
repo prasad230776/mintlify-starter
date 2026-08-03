@@ -1,0 +1,208 @@
+---
+title: "Seaborn — Statistical Visualization with Elegant Defaults"
+sidebarTitle: "Seaborn"
+description: "Use Seaborn to create histograms, KDE plots, pair plots, bar charts, violin plots, regression lines, and correlation heatmaps with Pandas DataFrames."
+---
+
+Seaborn is a powerful Python visualization library built on top of Matplotlib. It is specifically designed for **statistical data visualization** and integrates seamlessly with Pandas DataFrames. Where Matplotlib gives you fine-grained control, Seaborn gives you beautiful, informative charts with dramatically less code — single-line commands handle everything from data aggregation to confidence intervals.
+
+## Import Convention
+
+```python
+import seaborn as sns
+import matplotlib.pyplot as plt
+```
+
+---
+
+## Themes and Styling
+
+Seaborn lets you change the global appearance of all plots with a single command.
+
+```python
+# Apply a modern muted style
+sns.set_theme(style="darkgrid", palette="muted")
+```
+
+Available **styles:** `whitegrid`, `darkgrid`, `ticks`, `white`, `dark`
+
+Available **contexts** (scale fonts and sizes): `paper`, `notebook`, `talk`, `poster`
+
+<Tip>
+  Call `sns.set_theme()` once at the top of your notebook or script and all subsequent plots will use that style automatically.
+</Tip>
+
+---
+
+## Analyzing Numerical Distributions
+
+Distribution plots help you understand the range, skewness, and density of numerical features — critical steps in any ML data exploration workflow.
+
+### Histograms with KDE — `sns.histplot`
+
+You can overlay a **Kernel Density Estimation (KDE)** curve on top of a histogram to see a smoothed probability distribution.
+
+```python
+tips = sns.load_dataset("tips")
+
+sns.histplot(data=tips, x="total_bill", kde=True, color="teal")
+plt.title("Distribution of Total Bills")
+plt.show()
+```
+
+### Joint Plots — `sns.jointplot`
+
+Joint plots show a **bivariate relationship** (scatter plot) along with **univariate distributions** (histograms) on the margins.
+
+```python
+sns.jointplot(data=tips, x="total_bill", y="tip", kind="scatter", color="purple")
+plt.show()
+```
+
+### Pair Plots — `sns.pairplot`
+
+Pair plots create a grid comparing every numerical column against every other numerical column — scatter plots on the off-diagonals and histograms on the diagonal. This is one of the most common first steps in ML data exploration.
+
+```python
+# Create pairwise relationships, color-coded by gender
+sns.pairplot(data=tips, hue="sex", palette="coolwarm")
+plt.show()
+```
+
+<Note>
+  Pair plots can be slow on large datasets because they create n² charts. Consider sampling your data (`df.sample(frac=0.2)`) before calling `pairplot()` on datasets with many rows.
+</Note>
+
+---
+
+## Categorical Visualizations
+
+Categorical plots let you inspect statistical aggregates and distributions across discrete groups.
+
+### Bar Plots — `sns.barplot`
+
+Seaborn's `barplot` automatically **aggregates data** (calculating the mean by default) and draws **error bars** representing confidence intervals — all in one line.
+
+```python
+# Average tip per day, grouped by meal time
+sns.barplot(data=tips, x="day", y="tip", hue="time", palette="Set2")
+plt.title("Average Tip by Day and Time")
+plt.show()
+```
+
+### Count Plots — `sns.countplot`
+
+A count plot counts the number of records in each category — equivalent to a frequency bar chart.
+
+```python
+# Count smokers vs non-smokers
+sns.countplot(data=tips, x="smoker", palette="Blues")
+plt.title("Frequency of Customers by Smoking Status")
+plt.show()
+```
+
+### Box Plots vs. Violin Plots
+
+Both show how a numerical variable is distributed across categories. Violin plots add the density shape on top of the box plot summary.
+
+```python
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+# Box plot: shows quartiles and outliers
+sns.boxplot(data=tips, x="day", y="total_bill", ax=axes[0], palette="pastel")
+axes[0].set_title("Total Bill Range per Day (Box Plot)")
+
+# Violin plot: combines box plot with KDE density shape
+sns.violinplot(data=tips, x="day", y="total_bill", ax=axes[1], palette="muted")
+axes[1].set_title("Total Bill Distribution Density per Day (Violin Plot)")
+
+plt.tight_layout()
+plt.show()
+```
+
+| Chart | Shows |
+|-------|-------|
+| Box plot | Min, Q1, Median, Q3, Max, Outliers |
+| Violin plot | Everything a box plot shows + shape of the distribution |
+
+---
+
+## Relationship and Regression Plots
+
+### Scatter Plots — `sns.scatterplot`
+
+Seaborn's scatter plot supports mapping a third variable to **color** (`hue`) and a fourth to **size**.
+
+```python
+sns.scatterplot(
+    data=tips,
+    x="total_bill",
+    y="tip",
+    hue="smoker",
+    size="size",
+    sizes=(20, 200)
+)
+plt.title("Bill vs Tip sized by Table Size")
+plt.show()
+```
+
+### Regression Plots — `sns.lmplot`
+
+`lmplot` draws a scatter plot along with a fitted **linear regression line** and confidence bands.
+
+```python
+# Linear relationship between bill and tip, grouped by smoking status
+sns.lmplot(data=tips, x="total_bill", y="tip", hue="smoker", height=5)
+plt.show()
+```
+
+<Tip>
+  Use `lmplot` when you want to quickly visualize whether a linear relationship exists between two variables across different categories — a common step in exploratory data analysis before building regression models.
+</Tip>
+
+---
+
+## Correlation Heatmaps — `sns.heatmap`
+
+Heatmaps visualize correlation matrices, letting you see all linear relationships between numerical variables simultaneously.
+
+```python
+# Step 1: Select only numerical features
+numerical_df = tips.select_dtypes(include=["number"])
+
+# Step 2: Compute Pearson correlation matrix
+corr_matrix = numerical_df.corr()
+
+# Step 3: Draw the heatmap
+sns.heatmap(
+    corr_matrix,
+    annot=True,
+    cmap="coolwarm",
+    vmin=-1,
+    vmax=1,
+    linewidths=0.5
+)
+plt.title("Tips Dataset Correlation Matrix")
+plt.show()
+```
+
+<Note>
+  Values close to `1` indicate strong positive correlation, values close to `-1` indicate strong negative correlation, and values near `0` indicate little to no linear relationship. In ML, high correlation between features can indicate redundancy.
+</Note>
+
+---
+
+## Seaborn Chart Quick Reference
+
+| Chart | Function | Best For |
+|-------|----------|----------|
+| Histogram + KDE | `sns.histplot(kde=True)` | Distribution of a single numeric variable |
+| Joint plot | `sns.jointplot` | Bivariate relationship + marginal distributions |
+| Pair plot | `sns.pairplot` | All pairwise relationships in a DataFrame |
+| Bar plot | `sns.barplot` | Category averages with confidence intervals |
+| Count plot | `sns.countplot` | Frequency of each category |
+| Box plot | `sns.boxplot` | Quartiles and outliers across categories |
+| Violin plot | `sns.violinplot` | Distribution shape across categories |
+| Scatter plot | `sns.scatterplot` | Relationship between two numeric variables |
+| Regression plot | `sns.lmplot` | Linear fit with confidence bands |
+| Heatmap | `sns.heatmap` | Correlation matrix visualization |

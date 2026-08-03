@@ -1,0 +1,209 @@
+---
+title: "Jupyter Notebooks for Python Development"
+sidebarTitle: "Jupyter Notebooks"
+description: "Compare Jupyter Notebook, JupyterLab, Google Colab, and VS Code Notebooks — and learn which one to use for AI and data science work."
+icon: "notebook"
+---
+
+Jupyter notebooks give you an interactive environment where you can write Python code, execute it cell by cell, visualize outputs, and document your work using Markdown — all in one place. They are a staple of AI and data science development, and you will use them throughout this course.
+
+## The four notebook environments
+
+The most common notebook environments are:
+
+- **Jupyter Notebook** — the classic interface
+- **JupyterLab** — the modern, recommended upgrade
+- **Google Colab** — cloud-based, no installation needed
+- **VS Code Notebooks** — notebooks inside your editor
+
+## Jupyter Notebook
+
+The classic notebook interface, ideal for learning and experimentation.
+
+### Install
+
+```bash
+pip install notebook
+```
+
+### Start
+
+```bash
+jupyter notebook
+```
+
+This opens a browser where you can create and run `.ipynb` notebook files.
+
+**Best for:**
+- Learning Python
+- Practice programs
+- Small experiments
+
+## JupyterLab ⭐
+
+JupyterLab is the modern version of Jupyter Notebook with a richer, more complete interface.
+
+### Install
+
+```bash
+pip install jupyterlab
+```
+
+### Start
+
+```bash
+jupyter lab
+```
+
+JupyterLab includes:
+- File Explorer
+- Multiple notebooks open side by side
+- Integrated terminal
+- Text editor
+- Output console
+
+**Best for:**
+- Daily Python development
+- Data science
+- AI and machine learning
+
+## Google Colab
+
+Google Colab is a cloud-based Jupyter Notebook that runs entirely in your browser — no installation required.
+
+**Website:**
+```text
+https://colab.research.google.com
+```
+
+Create a notebook from **File → New Notebook**, or open a blank notebook instantly at:
+
+```text
+https://colab.new
+```
+
+Install packages for the current session:
+
+```python
+%pip install pandas
+```
+
+**Advantages:**
+- No local installation required
+- Accessible from any device
+- Easy notebook sharing and collaboration
+- Free GPU/TPU access (limited usage)
+
+## VS Code Notebooks
+
+Visual Studio Code can create and run Jupyter notebooks alongside your regular Python projects.
+
+### Install
+
+Install these VS Code extensions:
+- **Python** (by Microsoft)
+- **Jupyter** (by Microsoft)
+
+Then install notebook support in your terminal:
+
+```bash
+pip install notebook ipykernel
+```
+
+Create a notebook via:
+```text
+File → New File → notebook.ipynb
+```
+
+Or open the Command Palette (`Ctrl/Cmd + Shift + P`) and search for:
+```text
+Jupyter: Create New Jupyter Notebook
+```
+
+## Running commands in notebooks
+
+### Python code
+
+```python
+print("Hello, World!")
+```
+
+### Install packages (inside a notebook cell)
+
+```python
+%pip install pandas
+```
+
+<Note>
+  Using `%pip` is recommended over `!pip` because it installs packages into the **active notebook environment**, not just any environment that happens to be in the PATH.
+</Note>
+
+### Shell commands
+
+```python
+!python --version
+!git status
+```
+
+The `!` prefix lets you run operating-system commands directly from a notebook cell.
+
+## Package management
+
+Install multiple packages at once:
+
+```bash
+pip install numpy pandas matplotlib
+```
+
+Upgrade a package:
+
+```bash
+pip install --upgrade pandas
+```
+
+View all installed packages:
+
+```bash
+pip list
+```
+
+Save your dependencies to a file:
+
+```bash
+pip freeze > requirements.txt
+```
+
+Install from a requirements file:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Useful notebook shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Shift + Enter` | Run current cell and move to next |
+| `Ctrl + Enter` | Run current cell and stay |
+| `Alt + Enter` | Run current cell and insert a new cell below |
+| `Esc` | Switch to command mode |
+| `Enter` | Switch to edit mode |
+| `A` | Insert cell above |
+| `B` | Insert cell below |
+| `D D` | Delete current cell |
+| `M` | Convert cell to Markdown |
+| `Y` | Convert cell to Code |
+| `Ctrl + S` | Save notebook |
+
+## Which environment should you use?
+
+| Tool | Best For |
+|------|----------|
+| Jupyter Notebook | Learning and quick experiments |
+| JupyterLab ⭐ | Daily notebook development |
+| Google Colab | Cloud-based AI and ML without setup |
+| VS Code Notebook | Professional Python development |
+
+<Tip>
+  Start with **Google Colab** if you want zero setup, then migrate to **JupyterLab** or **VS Code Notebooks** once you are comfortable with your local environment.
+</Tip>

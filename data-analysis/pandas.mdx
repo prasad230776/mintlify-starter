@@ -1,0 +1,546 @@
+---
+title: "Pandas — Data Manipulation and Analysis in Python"
+sidebarTitle: "Pandas"
+description: "Learn Pandas DataFrames and Series, data loading, filtering, transformations, merging, missing value handling, groupby, strings, and dates."
+---
+
+Real-world data is rarely immediately usable. It is typically massive, unstructured, noisy, and incomplete. Instead of writing boilerplate code to read, clean, restructure, and analyze data from scratch, **Pandas** gives you an open-source Python library of highly optimized data structures and functions purpose-built for exactly this work.
+
+Pandas is an essential prerequisite before diving into Machine Learning and Generative AI. Every ML workflow begins with loading a dataset, inspecting it, cleaning it, and transforming features — all tasks you do in Pandas.
+
+## Import Convention
+
+```python
+import pandas as pd
+```
+
+<Note>
+  Always import Pandas as `pd`. This alias is used universally in every data science and ML codebase.
+</Note>
+
+---
+
+## Pandas Data Structures
+
+Pandas has two primary data structures.
+
+<Tabs>
+  <Tab title="Series (1D)">
+    A **Series** is a one-dimensional array-like object. Unlike a plain Python list, it comes with built-in functions like `mean()`, `median()`, and `sum()`.
+
+    ```python
+    import pandas as pd
+
+    data_list = [1, 2, 3, 4, 5]
+
+    # Series with default integer index
+    series = pd.Series(data_list)
+
+    # Series with custom labels
+    custom_labels = ['a', 'b', 'c', 'd', 'e']
+    series_with_labels = pd.Series(data_list, index=custom_labels)
+    print(series_with_labels)
+    # a    1
+    # b    2
+    # ...
+    ```
+  </Tab>
+  <Tab title="DataFrame (2D)">
+    A **DataFrame** is a two-dimensional, table-like structure with labeled rows and columns — like a spreadsheet or SQL table.
+
+    DataFrames can hold **heterogeneous** data types across different columns (e.g., one column of `str`, another of `int`, another of `float`). This is a key advantage over NumPy 2D arrays, which are limited to a single uniform type.
+
+    ```python
+    # Creating a DataFrame programmatically
+    data = [[1, 2, 3]]
+    df = pd.DataFrame(data, columns=['c0', 'C1', 'C2'], index=['r0'])
+    print(df)
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Loading Data
+
+### Reading from Files
+
+```python
+# Reading a CSV file
+obesity_data = pd.read_csv('obesity prediction.csv')
+
+# Other supported formats:
+# pd.read_excel('file.xlsx')
+# pd.read_json('file.json')
+# pd.read_parquet('file.parquet')
+# pd.read_feather('file.feather')
+
+# Exporting data:
+# obesity_data.to_csv('output.csv', index=False)
+# obesity_data.to_feather('output.feather')
+```
+
+<Tip>
+  **Parquet** and **Feather** are columnar binary formats with built-in compression — a 1 GB CSV can compress to ~100 MB in Parquet. Use them when working with large datasets to save storage and improve read speed.
+</Tip>
+
+---
+
+## Exploring Data
+
+### Viewing Rows
+
+```python
+# First 3 rows
+print(obesity_data.head(3))
+
+# Last 15 rows
+print(obesity_data.tail(15))
+
+# Reproducible random sample of 10 rows
+sample_df = obesity_data.sample(n=10, random_state=29)
+```
+
+<Note>
+  Prefer `sample()` over `head()` / `tail()` for checking datasets that are already sorted — it gives you a more representative view of your data.
+</Note>
+
+### DataFrame Information
+
+```python
+# Column labels and index labels
+columns_list = obesity_data.columns.tolist()
+index_list   = obesity_data.index.tolist()
+
+# Shape: (rows, columns) — no parentheses
+print(obesity_data.shape)    # e.g., (2111, 17)
+print(obesity_data.size)     # total number of elements
+
+# Column names, data types, non-null counts, memory usage
+obesity_data.info()
+
+# Descriptive statistics for numeric columns
+print(obesity_data.describe())
+```
+
+---
+
+## Accessing Data
+
+Pandas provides four indexers for accessing rows and columns.
+
+<AccordionGroup>
+  <Accordion title="loc[] — Label-Based Indexing">
+    Access rows and columns by their **label names**. Slicing with `loc` is **inclusive of both endpoints**.
+
+    ```python
+    # Single cell
+    age_val = obesity_data.loc[0, 'age']
+
+    # Row 0 to 5 (inclusive), columns 'age' through 'weight'
+    subset_loc = obesity_data.loc[0:5, 'age':'weight']
+
+    # Specific rows and columns via lists
+    list_subset = obesity_data.loc[[0, 7, 10], ['age', 'height', 'weight']]
+
+    # All rows, range of columns
+    all_rows_subset = obesity_data.loc[:, 'age':'weight']
+    ```
+  </Accordion>
+  <Accordion title="iloc[] — Integer Position Indexing">
+    Access rows and columns by their **integer index positions**. Slicing with `iloc` is **exclusive of the upper bound**.
+
+    ```python
+    # Rows 0-9, columns 0-4 (10 and 5 are exclusive)
+    subset_iloc = obesity_data.iloc[0:10, 0:5]
+
+    # Specific coordinates
+    coords_iloc = obesity_data.iloc[[10, 20, 30], [0, 1, 2]]
+    ```
+  </Accordion>
+  <Accordion title="at[] and iat[] — Single-Value Access">
+    Both are optimized for accessing or updating a **single scalar value**. They bypass safety checks and are faster than `loc[]` / `iloc[]` for scalar operations.
+
+    ```python
+    # Label-based scalar
+    scalar_val = obesity_data.at[0, 'age']
+
+    # Integer-based scalar
+    scalar_val_iat = obesity_data.iat[5, 0]
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Accessing Columns
+
+```python
+# Bracket notation (recommended — handles spaces and special chars)
+obesity_data['family_history']
+obesity_data[['age', 'weight']]   # multiple columns
+
+# Dot notation (fails when column names contain spaces)
+obesity_data.family_history
+```
+
+---
+
+## Filtering Data
+
+### Single Condition
+
+```python
+# Rows where height is greater than 1 metre
+tall_folks = obesity_data[obesity_data['height'] > 1.0]
+```
+
+### Multiple Conditions
+
+```python
+# AND: both must be true — wrap each condition in parentheses
+filtered_and = obesity_data[
+    (obesity_data['weight'] < 50) & (obesity_data['category'] == 'normal weight')
+]
+
+# OR: at least one must be true
+filtered_or = obesity_data[
+    (obesity_data['weight'] < 50) | (obesity_data['category'] == 'normal weight')
+]
+```
+
+### Regular Expressions
+
+```python
+# Rows where category contains "normal"
+normal_weight_df = obesity_data[obesity_data['category'].str.contains('normal', regex=True)]
+
+# Rows where category starts with "normal"
+starts_with_df = obesity_data[obesity_data['category'].str.startswith('normal')]
+```
+
+---
+
+## Updating and Transforming Data
+
+### Updating with `loc[]`
+
+```python
+# Single scalar value
+obesity_data.loc[0, 'age'] = 22
+
+# Entire column
+obesity_data.loc[:, 'smoke'] = 'yes'
+
+# Range of rows
+obesity_data.loc[0:2, 'smoke'] = 'yes'
+
+# Specific rows
+obesity_data.loc[[2, 3], 'height'] = 1.6
+```
+
+### Updating with `iloc[]`, `at[]`, `iat[]`
+
+```python
+obesity_data.iloc[1, 4]       = 'no_data'
+obesity_data.at[2, 'category']  = 'overweight'
+obesity_data.iat[0, 0]          = 'secret'
+```
+
+### Transforming with `apply()`
+
+`.apply()` runs a custom function along an entire row or column.
+
+```python
+# Named function
+def increment_age_by_five(x):
+    return x + 5
+
+obesity_data['age'] = obesity_data['age'].apply(increment_age_by_five)
+
+# Lambda for simple transforms
+obesity_data['age'] = obesity_data['age'].apply(lambda x: x - 5)
+
+# Conditional lambda
+obesity_data['age_category'] = obesity_data['age'].apply(
+    lambda x: 'very young' if x < 25 else 'mature'
+)
+```
+
+### Transforming with `np.where()`
+
+For simple conditions, NumPy's vectorized `np.where()` is significantly faster than `apply()`.
+
+```python
+import numpy as np
+
+obesity_data['new_age_category'] = np.where(
+    obesity_data['age'] < 25,
+    'very young',
+    'not so young'
+)
+```
+
+### `np.where()` vs. `apply()` — When to Use Each
+
+<Tabs>
+  <Tab title="np.where() — Simple Conditions">
+    ```python
+    import numpy as np
+
+    marks = np.array([35, 78, 45, 92, 28])
+    result = np.where(marks >= 40, "Pass", "Fail")
+    print(result)
+    # ['Fail' 'Pass' 'Pass' 'Pass' 'Fail']
+    ```
+
+    Use when you have **one or two simple conditions**. It is vectorized and significantly faster on large datasets.
+  </Tab>
+  <Tab title="apply() — Complex Logic">
+    ```python
+    import pandas as pd
+
+    marks = pd.Series([35, 78, 45, 92, 28])
+
+    def grade(mark):
+        if mark >= 75:
+            return "Distinction"
+        elif mark >= 40:
+            return "Pass"
+        else:
+            return "Fail"
+
+    result = marks.apply(grade)
+    print(result)
+    # 0           Fail
+    # 1    Distinction
+    # 2           Pass
+    # 3    Distinction
+    # 4           Fail
+    ```
+
+    Use for **complex logic** or **multi-condition transformations** that cannot be expressed as a simple condition.
+  </Tab>
+</Tabs>
+
+| Scenario | Recommended |
+|----------|-------------|
+| Simple condition (Pass/Fail, Yes/No) | `np.where()` |
+| Multiple conditions or complex business logic | `apply()` |
+| Highest performance on large datasets | `np.where()` |
+| Custom calculations or transformations | `apply()` |
+
+---
+
+## Column Operations
+
+```python
+# Insert 'BMI' column at position 2
+obesity_data.insert(2, 'BMI', 20)
+
+# Insert a calculated column
+obesity_data.insert(
+    2,
+    'calculated_BMI',
+    obesity_data['weight'] / (obesity_data['height'] ** 2)
+)
+
+# Drop columns (does not modify in-place by default)
+obesity_data.drop(columns=['BMI'], inplace=True)
+obesity_data = obesity_data.drop(columns=['BMI', 'calculated_BMI'])
+
+# Instant in-place deletion
+del obesity_data['new_age_category']
+
+# Rename columns
+obesity_data.rename(
+    columns={
+        'obesity': 'category',
+        'smoke': 'smoker_status'
+    },
+    inplace=True
+)
+```
+
+---
+
+## Combining DataFrames
+
+### Merging (SQL-Style Joins)
+
+```python
+df1 = pd.DataFrame({'ID': [1, 2, 3, 4], 'name': ['Alice', 'Bob', 'Charlie', 'David']})
+df2 = pd.DataFrame({'ID': [3, 4, 5, 6], 'course': ['Math', 'Science', 'History', 'Art']})
+
+# Inner join — only matching rows
+inner_df = pd.merge(df1, df2, how='inner', on='ID')
+
+# Outer join — all rows, NaN where no match
+outer_df = pd.merge(df1, df2, how='outer', on='ID')
+
+# Left join — all df1 rows, NaN for missing df2
+left_df = pd.merge(df1, df2, how='left', on='ID')
+
+# Right join — all df2 rows, NaN for missing df1
+right_df = pd.merge(df1, df2, how='right', on='ID')
+
+# Different key column names
+different_keys_df = pd.merge(df1, df2, how='inner', left_on='ID_1', right_on='ID_2')
+```
+
+### Concatenating (Stacking)
+
+```python
+# Vertical stacking (rows on top)
+vert_df = pd.concat([df1, df2], axis=0, ignore_index=True)
+
+# With hierarchical index to track source
+hierarchical_df = pd.concat([df1, df2], axis=0, keys=['df1', 'df2'])
+
+# Horizontal stacking (columns side by side)
+horiz_df = pd.concat([df1, df2], axis=1)
+```
+
+---
+
+## Handling Missing Values
+
+### Detecting NaN
+
+```python
+print(obesity_data.isna().sum())    # Null count per column
+print(obesity_data.notna().sum())   # Non-null count per column
+```
+
+### Filling Missing Values
+
+```python
+import numpy as np
+
+# Fill all missing values with 0
+obesity_data.fillna(0, inplace=True)
+
+# Fill specific column with a static value
+obesity_data['age'].fillna(20, inplace=True)
+
+# Fill with column mean (very common in ML preprocessing)
+obesity_data['age'].fillna(obesity_data['age'].mean(), inplace=True)
+
+# Fill multiple columns with different values
+obesity_data.fillna(value={'smoke': 'no', 'family_history': 'no'}, inplace=True)
+
+# Interpolate using neighboring values (great for sequential/time-series data)
+obesity_data['age'].interpolate(inplace=True)
+```
+
+### Removing Rows/Columns with NaN
+
+```python
+# Drop rows with any missing value
+obesity_data.dropna(axis=0, inplace=True)
+
+# Drop columns with any missing value
+obesity_data.dropna(axis=1, inplace=True)
+```
+
+---
+
+## Data Aggregation with `groupby()`
+
+`groupby()` groups rows by unique category values and lets you compute statistics within each group.
+
+```python
+# Mean height by gender
+print(obesity_data.groupby('gender')['height'].mean())
+
+# Median weight by gender
+print(obesity_data.groupby('gender')['weight'].median())
+
+# Multiple aggregations at once
+aggregated_stats = obesity_data.groupby('gender')['height'].agg(['sum', 'mean'])
+print(aggregated_stats)
+```
+
+---
+
+## Working with String Data
+
+Pandas provides vectorized string operations through the `.str` accessor:
+
+```python
+import pandas as pd
+
+data = {
+    'employee_name': ['  John Doe ', 'jane SMITH', ' BOB martin '],
+    'role': ['Lead-Developer', 'Junior-Developer', 'Manager']
+}
+df = pd.DataFrame(data)
+
+# Strip whitespace
+df['employee_name'] = df['employee_name'].str.strip()
+
+# Case conversion
+df['employee_name'].str.lower()
+df['employee_name'].str.upper()
+df['employee_name'].str.title()
+
+# Replace substrings
+df['role'] = df['role'].str.replace('-', ' ')
+
+# Split into list
+df['role_split'] = df['role'].str.split(' ')
+
+# Slice (first 4 characters)
+df['name_short'] = df['employee_name'].str[0:4]
+
+# Check for substring
+df['is_dev'] = df['role'].str.contains('Developer')
+```
+
+---
+
+## Working with Dates
+
+### Convert Strings to Datetime
+
+```python
+import pandas as pd
+
+data = {
+    'event': ['Conference', 'Hackathon', 'Launch'],
+    'date_str': ['2026-07-01', '05/06/2026', '2026.07.15']
+}
+df = pd.DataFrame(data)
+
+# Parse multiple date formats automatically
+df['event_date'] = pd.to_datetime(df['date_str'], format='mixed')
+print(df['event_date'].dtype)   # datetime64[ns]
+```
+
+### Extract Date Parts
+
+```python
+df['year']        = df['event_date'].dt.year
+df['month']       = df['event_date'].dt.month
+df['day']         = df['event_date'].dt.day
+df['day_of_week'] = df['event_date'].dt.day_name()
+
+print(df[['event', 'year', 'month', 'day_of_week']])
+```
+
+**Output:**
+```text
+        event  year  month day_of_week
+0  Conference  2026      7   Wednesday
+1   Hackathon  2026      5   Wednesday
+2      Launch  2026      7   Wednesday
+```
+
+### Calculate Date Differences
+
+```python
+start_date = pd.to_datetime('2026-07-01')
+end_date   = pd.to_datetime('2026-07-10')
+
+duration = end_date - start_date
+print(duration)        # 9 days 00:00:00
+print(duration.days)   # 9
+```

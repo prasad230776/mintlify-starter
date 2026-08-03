@@ -1,0 +1,195 @@
+---
+title: "Python for AI — Full Course Route Map and Syllabus"
+sidebarTitle: "Route Map"
+description: "The complete interactive syllabus for Python for AI. Navigate all six modules — from environment setup and Python basics through data analysis."
+icon: "map"
+---
+
+Welcome to the **Python for AI Course Route Map**. Use this interactive directory to navigate the entire syllabus. Every section below links directly to its learning material so you can jump straight to any topic at any time.
+
+## Course Flow at a Glance
+
+The course follows a deliberate progression — each module builds on the one before it. Complete the modules in order for the best learning experience, or jump directly to any topic you need.
+
+```mermaid
+graph TD
+    A["🚀 1. Getting Started\nEnvironment & Tools"] --> B["🐍 2. Python Basics\nSyntax, Data Structures, OOP"]
+    B --> C["⚡ 3. Advanced Python\nDecorators, Async, Pydantic"]
+    C --> D["🔨 4. Developing Projects\nGit, Structure, Real Apps"]
+    C --> E["📊 5. Data Analysis\nNumPy, Pandas, Visualisation"]
+    D --> F["🌤️ Weather Project\nEnd-to-End Application"]
+    E --> F
+```
+
+---
+
+## [Module 1: Getting Started](/getting-started/index)
+
+Set up your development environment, configure your editor, and learn to manage packages and virtual environments safely — the foundation every Python developer needs.
+
+<AccordionGroup>
+  <Accordion title="1.1 Python Setup & Platform Guides" icon="download">
+    - **[What is Python?](/getting-started/what-is-python)** — Dynamic typing vs. static typing, the Python interpreter and runtime engine
+    - **[Installing Python](/getting-started/installing-python)** — Core installation instructions
+      - [Windows Installation Guide](/getting-started/installing-python-windows)
+      - [macOS Installation Guide](/getting-started/installing-python-macos)
+      - [Linux Installation Guide](/getting-started/installing-python-linux)
+  </Accordion>
+  <Accordion title="1.2 Code Editor & Workspaces" icon="window-maximize">
+    - **[VS Code Introduction](/getting-started/vscode-introduction)** — Why VS Code, installing the extension bundle
+    - **[VS Code Setup](/getting-started/vscode-setup)** — Python, Pylance, and Jupyter extensions
+    - **[VS Code Workspace](/getting-started/vscode-workspace)** — Virtual folder architecture
+    - **[Your First Python File](/getting-started/first-python-file)** — Writing and running your first `.py` file
+    - **[Jupyter Notebooks](/getting-started/ipynb-notebooks)** — Working with `.ipynb` files inside VS Code
+    - **[Ruff](/getting-started/ruff)** — Fast Python linter and formatter setup
+  </Accordion>
+  <Accordion title="1.3 Python Environments & Packages" icon="box">
+    - **[Virtual Environments](/getting-started/virtual-environments)** — Creating with `python -m venv .venv`, activation across Bash/zsh/PowerShell
+    - **[Packages & pip](/getting-started/packages-and-pip)** — Installing packages from PyPI, `requirements.txt`
+    - **[Interactive Python](/getting-started/interactive-python)** — REPL interface and Jupyter setup
+    - **[Course Resources](/getting-started/course-resources)** — Links, references, and downloads
+  </Accordion>
+  <Accordion title="1.4 uv — Modern Dependency Management" icon="bolt">
+    - **[Introduction to uv](/uv/index)** — Why `uv` is faster than `pip`
+    - **[uv Intro](/uv/uv-intro)** — Installing and getting started
+    - **[Virtual Environments with uv](/uv/virtual-env)** — `uv venv` and environment management
+    - **[Complete uv Setup](/uv/complete-setup)** — End-to-end project setup with `uv`
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## [Module 2: Python Basics](/basic-python/python-basics)
+
+Lay down the core procedural and object-oriented foundations of Python — everything you need before advancing to real-world code.
+
+<AccordionGroup>
+  <Accordion title="2.1 Core Syntax & Data Types" icon="font">
+    - **[Python Basics](/basic-python/python-basics)** — Variables, operators, data types, strings, conditionals, and loops
+    - **[Data Structures](/basic-python/data-structures)** — Lists, tuples, dictionaries, sets, and queues (`collections.deque`)
+    - **[Packing & Unpacking](/basic-python/packing-unpacking)** — Positional `*args` and keyword `**kwargs` signatures
+  </Accordion>
+  <Accordion title="2.2 Structural Foundations" icon="sitemap">
+    - **[Functions](/basic-python/functions)** — Defining reusable blocks, parameters, return values, and variable scope
+    - **[Modules & Packages](/basic-python/modules-packages)** — Custom module files and `__init__.py` bindings
+    - **[Classes & OOP](/basic-python/oop-classes)** — Blueprint class schemas, instance creation, `self` bindings, and attributes
+    - **[Error & Exception Handling](/basic-python/exception-handling)** — Try-except-finally blocks and custom exception classes
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## [Module 3: Advanced Python](/advanced-python/internals)
+
+Dive deep into language internals, functional styles, dynamic type checking, and modern Python patterns used in production AI applications.
+
+<AccordionGroup>
+  <Accordion title="3.1 Language Internals & Patterns" icon="microchip">
+    - **[Python Internals](/advanced-python/internals)** — CPython memory management, reference counting, and garbage collection
+    - **[Advanced Functions](/advanced-python/functions)** — First-class objects, closures, and decorators (`@decorator`)
+    - **[Comprehensions](/advanced-python/comprehensions)** — List, dictionary, and set comprehensions, and generator expressions
+    - **[Functional Programming](/advanced-python/functional-programming)** — Declarative vs. imperative, `map()`, `filter()`, `reduce()`
+    - **[Advanced OOP](/advanced-python/advanced-oop)** — Abstract Base Classes (ABC), `@abstractmethod`, and dunder methods
+    - **[Context Management](/advanced-python/context-mgmt)** — The `with` statement and writing custom context managers
+    - **[Async Programming](/advanced-python/async-programming)** — `async`/`await`, coroutines, and the event loop
+    - **[Dependency Injection](/advanced-python/di)** — Designing decoupled, testable Python applications
+  </Accordion>
+  <Accordion title="3.2 Modern Python Features" icon="sparkles">
+    - **[Type Hints](/advanced-python/type-hints)** — Annotating functions and variables for better tooling and readability
+    - **[Data Classes](/advanced-python/data-class)** — `@dataclass` decorator for clean, auto-generated class boilerplate
+    - **[Working with Data](/advanced-python/working-with-data)** — Text files, JSON loading/dumping, and CSV reading/writing
+    - **[Environment Variables & dotenv](/advanced-python/dotenv)** — Secure API key storage, `.env` files, and `.gitignore`
+  </Accordion>
+  <Accordion title="3.3 Pydantic & Data Validation" icon="shield-check">
+    - **[Introduction to Pydantic](/pydantic/introduction)** — Why data validation matters in AI applications
+    - **[Your First Model](/pydantic/your-first-model)** — Defining and instantiating a `BaseModel`
+    - **[Validation & Fields](/pydantic/validation-and-fields)** — Field constraints, default values, and validators
+    - **[Nested Models](/pydantic/nested-models)** — Composing complex data structures
+    - **[Pydantic Settings](/pydantic/pydantic-settings)** — Loading configuration from environment variables
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## [Module 4: Developing Projects](/practical-python/index)
+
+Structure production-grade Python applications, manage package paths, organise modules, and use the professional tools every development team relies on.
+
+<AccordionGroup>
+  <Accordion title="4.1 Essential Developer Tools" icon="toolbox">
+    - **[Tools Overview](/tools/index)** — The complete developer toolkit
+    - **[Version Control with Git](/tools/git/index)** — Why version control matters
+    - **[Git Fundamentals](/tools/git/version-control)** — `init`, `add`, `commit`, `push`, `pull`
+    - **[GitHub Setup](/tools/git/github-setup)** — Creating an account and SSH keys
+    - **[Clone & Create Repositories](/tools/git/clone-create)** — Starting and forking projects
+    - **[VS Code Git Integration](/tools/git/vscode-git)** — Source control panel, staging, and committing from the editor
+  </Accordion>
+  <Accordion title="4.2 Environment & Secrets Management" icon="key">
+    - **[Environment Overview](/tools/environment/index)** — Understanding runtime configuration
+    - **[Environment Variables](/tools/environment/variables)** — Setting and reading variables across platforms
+    - **[dotenv Files](/tools/environment/dotenv)** — Storing secrets safely with `.env` and `python-dotenv`
+  </Accordion>
+  <Accordion title="4.3 Project Architecture" icon="folder-tree">
+    - **[Practical Python Overview](/practical-python/index)** — Structuring real applications
+    - **[Project Structure](/practical-python/project-structure)** — Standard folder layouts (`src/`, `tests/`, `configs/`)
+    - **[Python Paths](/practical-python/python-paths)** — `sys.path` boundaries and import resolution
+    - **[Organising Code](/practical-python/organizing-code)** — Refactoring scripts into reusable, maintainable modules
+    - **[Project Handling](/practical-python/project-handling)** — Managing multi-file Python applications
+  </Accordion>
+  <Accordion title="4.4 Weather Data Analysis Project" icon="cloud-sun">
+    - **[Project Overview](/weather-project/index)** — Goals, architecture, and what you'll build
+    - **[uv Setup](/weather-project/uv-intro)** — Initialising the project with `uv`
+    - **[Virtual Environment](/weather-project/virtual-env)** — Isolated dependencies for the project
+    - **[Complete Setup](/weather-project/complete-setup)** — Full project scaffold from scratch
+    - **[Build the Application](/weather-project/weather-data-analysis-project)** — Fetch, analyse, and visualise weather data end-to-end
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## [Module 5: Data Analysis](/data-analysis/numpy)
+
+Build the mathematical and data manipulation foundations needed for Machine Learning and AI — the libraries every data scientist and AI engineer uses daily.
+
+<AccordionGroup>
+  <Accordion title="5.1 NumPy" icon="table-cells">
+    - **[NumPy Arrays](/data-analysis/numpy)** — Creating NDArrays, slicing, indexing, vectorisation, and broadcasting
+  </Accordion>
+  <Accordion title="5.2 Pandas" icon="table">
+    - **[Pandas DataFrames](/data-analysis/pandas)** — Data wrangling, handling missing values, cleaning, merging, and aggregating
+  </Accordion>
+  <Accordion title="5.3 Data Visualisation" icon="chart-line">
+    - **[Matplotlib](/data-analysis/matplotlib)** — Plotting lines, scatter plots, bar charts, custom axes, and subplots
+    - **[Seaborn](/data-analysis/seaborn)** — Statistical plots, heatmaps, joint/pair distributions, and styling
+    - **[Visualisation Guide](/data-analysis/visualization-guide)** — Comprehensive end-to-end dataset plotting pipelines
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Quick Navigation
+
+<CardGroup cols={2}>
+  <Card title="Getting Started" icon="rocket" href="/getting-started/index">
+    Set up Python, VS Code, and your first virtual environment.
+  </Card>
+  <Card title="Python Basics" icon="code" href="/basic-python/python-basics">
+    Variables, data structures, functions, and object-oriented programming.
+  </Card>
+  <Card title="Advanced Python" icon="bolt" href="/advanced-python/internals">
+    Decorators, async, type hints, Pydantic, and Python internals.
+  </Card>
+  <Card title="Developing Projects" icon="hammer" href="/practical-python/index">
+    Git, project structure, environment management, and real applications.
+  </Card>
+  <Card title="Data Analysis" icon="chart-bar" href="/data-analysis/numpy">
+    NumPy, Pandas, Matplotlib, and Seaborn for AI-ready data work.
+  </Card>
+  <Card title="Weather Project" icon="cloud-sun" href="/weather-project/index">
+    The capstone project — build a complete weather analysis application.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Bookmark this page and return to it whenever you want to orient yourself within the course. Each link takes you directly to the relevant lesson so you can pick up exactly where you left off.
+</Tip>

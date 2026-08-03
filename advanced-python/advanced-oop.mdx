@@ -1,0 +1,229 @@
+---
+title: "Advanced OOP: Metaclasses and Dunder Methods"
+sidebarTitle: "Advanced OOP"
+description: "Explore abstract base classes, metaclasses, dunder methods, dynamic class creation, and how frameworks like FastAPI and SQLAlchemy use these internals."
+---
+
+Python's object-oriented model is far more dynamic than most languages. Classes are not merely templates — they are first-class objects created at runtime by a **metaclass**. Mastering these internals unlocks a deeper understanding of how major frameworks like SQLAlchemy and FastAPI work under the hood, and lets you build powerful, introspectable APIs of your own.
+
+---
+
+## Abstract Base Classes
+
+An **Abstract Base Class (ABC)** defines a set of methods that every subclass *must* implement. It enforces an interface contract and prevents incomplete subclasses from being instantiated.
+
+```python
+from abc import ABC, abstractmethod
+
+class PaymentGateway(ABC):
+    @abstractmethod
+    def process_payment(self, amount: float) -> bool:
+        """Subclasses must implement this method."""
+        pass
+
+class StripePayment(PaymentGateway):
+    def process_payment(self, amount: float) -> bool:
+        print(f"Processing Rs. {amount} via Stripe.")
+        return True
+
+# Attempting to instantiate the abstract class directly raises TypeError:
+# gateway = PaymentGateway()
+# TypeError: Can't instantiate abstract class PaymentGateway
+# with abstract method process_payment
+```
+
+<Note>
+  ABCs are ideal for defining plugin interfaces, payment gateways, storage backends, or any component where multiple implementations must share the same API surface.
+</Note>
+
+---
+
+## Classes Are Objects
+
+In Python, **everything is an object — including classes themselves**. When you write a `class` statement, Python executes it and creates a class object in memory. By default, all classes are instances of the built-in metaclass `type`:
+
+```python
+class MyClass:
+    pass
+
+print(type(MyClass))  # Output: <class 'type'>
+```
+
+### Dynamic Class Creation with `type()`
+
+Because classes are objects, you can create them dynamically using the three-argument form of `type(name, bases, dict)`:
+
+```python
+# type(name, bases_tuple, attributes_dict)
+DynamicUser = type("DynamicUser", (object,), {
+    "role": "Guest",
+    "say_hello": lambda self: f"Hello, I am a {self.role}!"
+})
+
+user = DynamicUser()
+print(user.say_hello())  # Output: "Hello, I am a Guest!"
+```
+
+---
+
+## Special Attributes: `__dict__` and `__annotations__`
+
+Python class objects maintain internal dictionaries to manage namespaces and metadata.
+
+<Tabs>
+  <Tab title="__dict__">
+    The namespace dictionary containing all attributes, functions, and methods defined on the object or class.
+
+    ```python
+    class User:
+        species = "Human"
+        def __init__(self, name):
+            self.name = name
+
+    u = User("Amit")
+    print(u.__dict__)     # {'name': 'Amit'}  (instance attributes)
+    print(User.__dict__)  # contains 'species', '__init__', etc. (class namespace)
+    ```
+  </Tab>
+  <Tab title="__annotations__">
+    A dictionary that stores the type hints defined on class attributes or function parameters. Libraries like Pydantic read this at runtime to build validators.
+
+    ```python
+    class Profile:
+        username: str
+        age: int
+
+    print(Profile.__annotations__)
+    # Output: {'username': <class 'str'>, 'age': <class 'int'>}
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Dunder Methods (Magic Methods)
+
+Dunder (double-underscore) methods let you hook into Python's built-in behaviors and operator semantics.
+
+| Method | Purpose |
+|--------|---------|
+| `__new__` | Allocates and returns a new instance (runs before `__init__`) |
+| `__init__` | Initializes the fields on the instance returned by `__new__` |
+| `__call__` | Makes instances callable like functions |
+| `__repr__` / `__str__` | Controls string representation |
+
+```python
+class CallableLogger:
+    def __new__(cls, *args, **kwargs):
+        print("1. Memory allocated via __new__")
+        return super().__new__(cls)
+
+    def __init__(self, prefix):
+        print("2. Instance initialized via __init__")
+        self.prefix = prefix
+
+    def __call__(self, message):
+        print(f"[{self.prefix}] {message}")
+
+logger = CallableLogger("SYSTEM")  # Allocates and initializes
+logger("Service started")          # Callable! Output: "[SYSTEM] Service started"
+```
+
+---
+
+## Type Annotations, Class Variables, and Instance Variables
+
+Understanding the difference between these three concepts is essential — especially because frameworks like Pydantic and dataclasses interpret them differently.
+
+### Type Annotation Only
+
+A bare annotation **does not** create or initialize an attribute:
+
+```python
+class Product:
+    name: str
+    price: float
+
+# Accessing Product.name raises AttributeError — no value was assigned
+```
+
+### Instance Variables
+
+Instance variables are created when you assign to `self` inside `__init__`:
+
+```python
+class Product:
+    name: str
+    price: float
+
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+p1 = Product("Laptop", 999.99)
+p2 = Product("Phone", 699.99)
+print(p1.name)  # Laptop
+print(p2.name)  # Phone
+```
+
+### Class Variables
+
+A class variable belongs to the class and is shared by all instances:
+
+```python
+class Product:
+    category = "Electronics"
+
+print(Product.category)   # Electronics
+p = Product()
+print(p.category)         # Electronics
+```
+
+### Using `ClassVar` to Be Explicit
+
+Use `ClassVar` from `typing` to signal that an annotation is a class variable — not an instance field. This prevents Pydantic, dataclasses, and type checkers from treating it as a model field:
+
+```python
+from typing import ClassVar
+from pydantic import BaseModel
+
+class Product(BaseModel):
+    category: ClassVar[str] = "Electronics"  # class variable — ignored by Pydantic
+    name: str                                # model field
+```
+
+### Comparison Table
+
+| Declaration | Plain Python | Pydantic |
+|-------------|--------------|----------|
+| `name: str` | Type annotation only | Required model field |
+| `name: str = "Siva"` | Class variable | Model field with default |
+| `name: ClassVar[str] = "Siva"` | Class variable | Class variable (ignored as a field) |
+| `self.name = value` | Creates an instance variable | Not applicable inside `BaseModel` |
+
+<Tip>
+  Use `ClassVar` whenever you want to store a constant or counter that belongs to the class itself. This makes your intent explicit and prevents frameworks from accidentally treating it as a field.
+</Tip>
+
+---
+
+## Real-World Framework Implementations
+
+Advanced OOP mechanics are the backbone of modern Python frameworks:
+
+<AccordionGroup>
+  <Accordion title="SQLAlchemy (Declarative Bases)">
+    SQLAlchemy uses metaclasses to inspect class attributes and map them to database columns automatically.
+
+    - When you define a class inheriting from `DeclarativeBase`, SQLAlchemy's metaclass intercepts the class definition.
+    - It parses class attributes like `id = Column(Integer)` and registers database tables by class name.
+    - Attribute access is replaced by query descriptors — assigning `user.name = "Rahul"` triggers change tracking.
+  </Accordion>
+  <Accordion title="FastAPI / Pydantic (BaseModel)">
+    Pydantic uses metaclasses and `__annotations__` to perform automatic serialization and validation.
+
+    - When a class inheriting from `BaseModel` is created, Pydantic's metaclass reads `__annotations__` at runtime.
+    - It builds validator functions based on types — `age: int` generates an integer parser.
+    - FastAPI intercepts HTTP requests, passes them through Pydantic schemas, and raises detailed errors before your endpoint function ever runs.
+  </Accordion>
+</AccordionGroup>

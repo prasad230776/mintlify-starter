@@ -1,0 +1,269 @@
+---
+title: "Installing Python on Linux Distributions"
+sidebarTitle: "Linux Install"
+description: "Install or update Python on Ubuntu, Debian, Fedora, Arch, openSUSE, and Alpine Linux using your distribution's package manager."
+icon: "linux"
+---
+
+Most Linux distributions ship with Python 3 pre-installed, so your first step is always to check what you already have. If you need a newer version, this guide covers installation commands for every major distribution.
+
+<Steps>
+  <Step title="Check for an existing Python">
+    Open a terminal and run:
+
+    ```bash
+    python3 --version
+    ```
+
+    If you see a recent Python 3 version, you are ready to go. Most modern Linux distributions include Python 3 out of the box.
+
+    <Note>
+      Linux uses `python3` to distinguish from the older Python 2. Some distributions let you use just `python`, but `python3` always works.
+    </Note>
+  </Step>
+
+  <Step title="Install or update Python">
+    Choose your distribution and run the appropriate commands:
+
+    <Tabs>
+      <Tab title="Ubuntu/Debian">
+        **Update package lists**
+        ```bash
+        sudo apt update
+        ```
+
+        **Install Python and essential tools**
+        ```bash
+        sudo apt install python3 python3-pip python3-venv
+        ```
+
+        **Install development headers (needed when compiling some packages)**
+        ```bash
+        sudo apt install python3-dev build-essential
+        ```
+
+        **Install the latest Python version using the deadsnakes PPA**
+        ```bash
+        # Add the PPA
+        sudo add-apt-repository ppa:deadsnakes/ppa
+        sudo apt update
+
+        # Install a specific version (example: 3.13)
+        sudo apt install python3.13 python3.13-venv python3.13-dev
+        ```
+      </Tab>
+
+      <Tab title="Fedora/RHEL/CentOS">
+        **Install Python and pip**
+        ```bash
+        sudo dnf install python3 python3-pip python3-devel
+        ```
+
+        **Install compilation tools**
+        ```bash
+        sudo dnf groupinstall "Development Tools"
+        ```
+
+        **Install a newer Python version**
+        ```bash
+        # Check available versions
+        dnf search python3
+
+        # Install a specific version
+        sudo dnf install python3.13
+        ```
+      </Tab>
+
+      <Tab title="Arch/Manjaro">
+        **Install Python (usually pre-installed)**
+        ```bash
+        sudo pacman -S python python-pip
+        ```
+
+        **Install base development tools**
+        ```bash
+        sudo pacman -S base-devel
+        ```
+
+        **Install a specific version from AUR**
+        ```bash
+        # Search available versions
+        pacman -Ss python3
+
+        # Install from AUR
+        yay -S python313
+        ```
+      </Tab>
+
+      <Tab title="openSUSE">
+        **Install Python and pip**
+        ```bash
+        sudo zypper install python3 python3-pip python3-devel
+        ```
+
+        **Install the development pattern**
+        ```bash
+        sudo zypper install -t pattern devel_basis
+        ```
+      </Tab>
+
+      <Tab title="Alpine">
+        **Install Python and pip**
+        ```bash
+        apk add python3 py3-pip python3-dev
+        ```
+
+        **Install build tools**
+        ```bash
+        apk add build-base
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Verify the installation">
+    Check that both Python and pip are installed:
+
+    ```bash
+    python3 --version
+    pip3 --version
+    ```
+
+    You should see version numbers for both commands.
+  </Step>
+
+  <Step title="Test Python interactively">
+    Start the Python REPL:
+
+    ```bash
+    python3
+    ```
+
+    You will see a prompt like:
+
+    ```
+    Python 3.13.5 (main, Jul 29 2025, 12:03:01) [GCC 11.2.0] on linux
+    Type "help", "copyright", "credits" or "license" for more information.
+    >>>
+    ```
+
+    Try a simple command:
+
+    ```python
+    print("Hello from Linux!")
+    ```
+
+    To exit, type `exit()` or press `Ctrl + D`.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Permission denied" icon="lock">
+    **For system packages** — always use `sudo`:
+    ```bash
+    sudo apt install python3-pip
+    ```
+
+    **For pip packages** — install in user space:
+    ```bash
+    pip3 install --user package-name
+    ```
+
+    **Best practice** — use virtual environments to avoid permission issues entirely.
+  </Accordion>
+
+  <Accordion title="python3: command not found" icon="circle-exclamation">
+    Python is not installed. Install it using your package manager:
+
+    ```bash
+    # Ubuntu/Debian
+    sudo apt update && sudo apt install python3
+
+    # Fedora
+    sudo dnf install python3
+
+    # Arch
+    sudo pacman -S python
+    ```
+  </Accordion>
+
+  <Accordion title="pip3: command not found" icon="box">
+    pip is not installed. Fix it with:
+
+    ```bash
+    # Ubuntu/Debian
+    sudo apt install python3-pip
+
+    # Fedora
+    sudo dnf install python3-pip
+
+    # Bootstrap from Python itself
+    python3 -m ensurepip
+    ```
+  </Accordion>
+
+  <Accordion title="Outdated Python version" icon="clock">
+    If your distribution ships an old Python, you have several options:
+
+    **Option 1 — deadsnakes PPA (Ubuntu/Debian)**:
+    ```bash
+    sudo add-apt-repository ppa:deadsnakes/ppa
+    sudo apt update
+    sudo apt install python3.13
+    ```
+
+    **Option 2 — compile from source**:
+    ```bash
+    # Install dependencies
+    sudo apt install build-essential zlib1g-dev libncurses5-dev \
+      libgdbm-dev libnss3-dev libssl-dev libreadline-dev \
+      libffi-dev libsqlite3-dev wget libbz2-dev
+
+    # Download and compile
+    wget https://www.python.org/ftp/python/3.13.5/Python-3.13.5.tgz
+    tar -xf Python-3.13.5.tgz
+    cd Python-3.13.5
+    ./configure --enable-optimizations
+    make -j $(nproc)
+    sudo make altinstall
+    ```
+
+    **Option 3** — use **pyenv** for version management.
+  </Accordion>
+
+  <Accordion title="externally-managed-environment error" icon="ban">
+    Modern Linux distributions prevent pip from installing packages system-wide.
+
+    **Use virtual environments (recommended)**:
+    ```bash
+    python3 -m venv myenv
+    source myenv/bin/activate
+    pip install package-name
+    ```
+
+    **Install in your user directory**:
+    ```bash
+    pip3 install --user package-name
+    ```
+
+    **Use pipx for standalone applications**:
+    ```bash
+    sudo apt install pipx
+    pipx install application-name
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+Python is ready on your Linux system. Let's set up your code editor.
+
+<Card
+  title="Continue to VS Code Introduction"
+  icon="arrow-right"
+  href="/getting-started/vscode-introduction"
+>
+  Install and configure Visual Studio Code for Python development.
+</Card>

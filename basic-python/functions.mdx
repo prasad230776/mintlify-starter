@@ -1,0 +1,650 @@
+---
+title: "Python Functions: From Basics to Functional Style"
+sidebarTitle: Functions
+description: "Define reusable functions, manage scope with LEGB, write closures and decorators, use generators, and apply functional programming with map, filter, and reduce."
+---
+
+Functions are the primary building blocks for organising Python code. A function is a named block of code that performs a specific task — you define it once and call it whenever that task is needed. Beyond the basics, Python treats functions as **first-class objects**, enabling powerful patterns like closures, decorators, and functional pipelines.
+
+---
+
+## Defining and Calling Functions
+
+```python
+def greet():
+    print("Hello, world!")
+    print("Welcome to Python!")
+
+# Call the function
+greet()
+```
+
+Every function follows this pattern:
+
+```python
+def function_name():
+    # Code goes here
+    # Must be indented
+    pass
+```
+
+Key parts:
+- `def` — the keyword that creates a function.
+- **Function name** followed by parentheses `()`.
+- **Colon** `:` to start the function body.
+- **Indented code block** — the function body.
+
+### Naming Functions
+
+Follow these rules for function names (Snake Case):
+
+```python
+# Good names
+def calculate_total():
+    pass
+
+# Bad names
+def func1():        # Not descriptive
+    pass
+
+def Calculate():    # Should be lowercase
+    pass
+```
+
+---
+
+## Parameters and Arguments
+
+Parameters let you pass data into functions, making them flexible for different inputs:
+
+```python
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("Alice")
+greet("Bob")
+```
+
+<Note>
+The variables in the function definition are **parameters**. The actual values you pass when calling the function are **arguments**.
+</Note>
+
+### Positional Arguments
+
+Python matches arguments to parameters by their **position** (order):
+
+```python
+def describe_pet(animal_type, pet_name):
+    print(f"I have a {animal_type} named {pet_name}.")
+
+# "hamster" maps to animal_type, "Harry" to pet_name
+describe_pet("hamster", "Harry")  # I have a hamster named Harry.
+```
+
+### Default Values
+
+Give parameters default values to make them optional:
+
+```python
+def greet(name, greeting="Hello"):
+    print(f"{greeting}, {name}!")
+
+greet("Alice")           # Hello, Alice!
+greet("Bob", "Hi")       # Hi, Bob!
+```
+
+<Tip>
+Always put parameters with default values at the **end** of the parameter list.
+</Tip>
+
+### Keyword Arguments
+
+Call functions using parameter names for clarity, and pass them in any order:
+
+```python
+def create_profile(name, age, city):
+    print(f"{name}, {age}, from {city}")
+
+create_profile(city="New York", name="Alice", age=25)
+```
+
+---
+
+## Return Values
+
+Use the `return` statement to send a value back to the caller:
+
+```python
+def add(a, b):
+    return a + b
+
+result = add(5, 3)
+print(result)  # 8
+```
+
+<Warning>
+When Python encounters a `return` statement, it immediately exits the function. Any code after the `return` statement will **not** execute.
+</Warning>
+
+### Returning Multiple Values
+
+Return multiple values separated by commas — Python wraps them in a tuple automatically:
+
+```python
+def get_min_max(numbers):
+    return min(numbers), max(numbers)
+
+minimum, maximum = get_min_max([5, 2, 8, 1, 9])
+print(f"Min: {minimum}, Max: {maximum}")  # Min: 1, Max: 9
+```
+
+---
+
+## Flexible and Enforced Arguments
+
+### Variable-Length Arguments (`*args`)
+
+Prefix a parameter with `*` to accept any number of positional arguments. Inside the function, `args` is a **tuple**:
+
+```python
+def sum_all(*numbers):
+    total = 0
+    for num in numbers:
+        total += num
+    return total
+
+print(sum_all(1, 2, 3))  # 6
+```
+
+### Variable Keyword Arguments (`**kwargs`)
+
+Prefix a parameter with `**` to accept any number of keyword arguments. Inside the function, `kwargs` is a **dictionary**:
+
+```python
+def show_profile(**info):
+    for key, value in info.items():
+        print(f"{key}: {value}")
+
+show_profile(name="Alice", age=25, city="NYC")
+```
+
+### Combining `*args` and `**kwargs`
+
+```python
+def display(*args, **kwargs):
+    print(args)
+    print(kwargs)
+
+display(1, 2, 3, name="Alice", age=20)
+```
+
+### Argument Ordering Rules
+
+When mixing argument types, define them in this exact order:
+1. Standard positional arguments
+2. `*args`
+3. Keyword-only arguments
+4. `**kwargs`
+
+### Positional-Only (`/`) and Keyword-Only (`*`) Parameters
+
+```python
+# 'first' and 'second' are positional-only, 'third' is keyword-only
+def mix_example(first, second, /, *, third):
+    print(first, second, third)
+
+mix_example(1, 2, third=3)  # Correct
+```
+
+---
+
+## Variable Scope and the LEGB Rule
+
+The **scope** of a variable refers to the region of a program where that variable is accessible. When you reference a variable name, Python searches in this strict order:
+
+1. **L**ocal — inside the current function.
+2. **E**nclosing — inside any enclosing (outer) functions.
+3. **G**lobal — top-level variables defined in the module/file.
+4. **B**uilt-in — Python's pre-loaded functions like `len` and `print`.
+
+If not found in any scope, Python raises a `NameError`.
+
+```python
+# Global variable
+x = "global"
+
+def outer():
+    # Enclosing variable
+    x = "enclosing"
+
+    def inner():
+        # Local variable
+        x = "local"
+        print(x)   # Prints "local"
+
+    inner()
+
+outer()
+```
+
+### The `global` and `nonlocal` Keywords
+
+- **`global`** — declares that a variable inside a function refers to the global scope, allowing you to modify it.
+- **`nonlocal`** — declares that a variable inside a nested function refers to the enclosing (outer) scope, allowing you to modify it.
+
+```python
+counter = 0
+
+def increment_global():
+    global counter
+    counter += 1
+
+def outer_func():
+    message = "Hello"
+    def inner_func():
+        nonlocal message
+        message = "Hello from Inner!"
+    inner_func()
+    print(message)  # Prints: Hello from Inner!
+```
+
+---
+
+## Functions as First-Class Objects
+
+Python treats functions as first-class objects, meaning they can be assigned to variables, passed as arguments, returned from functions, and stored in collections:
+
+```python
+def greet(name):
+    return f"Hello, {name}!"
+
+# Assign to a variable
+say_hello = greet
+print(say_hello("Alice"))
+
+# Pass as an argument
+def execute(func, name):
+    return func(name)
+
+print(execute(greet, "Bob"))
+
+print(greet.__name__)
+```
+
+---
+
+## Lambda Functions
+
+A **lambda** is a small anonymous function consisting of a single expression:
+
+```python
+# Normal function
+def add(x, y):
+    return x + y
+
+# Lambda function
+add_lambda = lambda x, y: x + y
+
+print(add_lambda(3, 7))
+```
+
+Lambdas are commonly used with `map()`, `filter()`, and `sorted()`:
+
+```python
+numbers = [1, 2, 3, 4]
+
+squares = list(map(lambda x: x**2, numbers))
+print(squares)
+```
+
+```python
+points = [(1, 2), (3, 1), (5, 0)]
+
+sorted_points = sorted(points, key=lambda p: p[1])
+print(sorted_points)
+```
+
+<Warning>
+Use lambda functions only for simple single-expression logic. For anything more complex, use a regular named function.
+</Warning>
+
+---
+
+## Closures
+
+A **closure** is a nested function that remembers variables from its enclosing scope, even after the outer function has finished executing:
+
+```python
+def make_multiplier(factor):
+
+    def multiply(number):
+        return number * factor
+
+    return multiply
+
+
+double = make_multiplier(2)
+
+print(double(10))
+```
+
+---
+
+## Decorators
+
+A **decorator** extends the behaviour of a function without modifying its source code. It wraps the original function inside a new one:
+
+```python
+def my_decorator(func):
+
+    def wrapper():
+        print("Before")
+        func()
+        print("After")
+
+    return wrapper
+
+
+@my_decorator
+def greet():
+    print("Hello")
+
+
+greet()
+```
+
+### Decorators with Arguments
+
+Use `*args` and `**kwargs` to support functions with any number of arguments:
+
+```python
+def logger(func):
+
+    def wrapper(*args, **kwargs):
+        print(f"Calling {func.__name__}")
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+@logger
+def add(a, b):
+    return a + b
+
+
+print(add(10, 20))
+```
+
+---
+
+## Generators
+
+A **generator** is a special type of function that produces values **one at a time** using the `yield` keyword instead of `return`. Generators are **memory-efficient** because they generate values only when needed.
+
+<AccordionGroup>
+  <Accordion title="Advantages of Generators">
+    - Uses less memory for large datasets.
+    - Produces values lazily (on demand).
+    - Suitable for processing streams of data or large files.
+  </Accordion>
+</AccordionGroup>
+
+### Creating a Generator
+
+```python
+def count_up_to(n):
+    for i in range(1, n + 1):
+        yield i
+
+numbers = count_up_to(5)
+
+for num in numbers:
+    print(num)
+```
+
+### Using `next()`
+
+Iterate a generator manually with the `next()` function:
+
+```python
+def countdown():
+    yield 3
+    yield 2
+    yield 1
+
+gen = countdown()
+
+print(next(gen))
+print(next(gen))
+print(next(gen))
+```
+
+### Generator Expression
+
+Similar to list comprehensions, Python supports generator expressions using `()`:
+
+```python
+squares = (x ** 2 for x in range(5))
+
+for square in squares:
+    print(square)
+```
+
+### Generator vs List
+
+| List | Generator |
+|------|-----------|
+| Stores all values in memory | Generates values one at a time |
+| Uses more memory | Memory efficient |
+| Created using `[]` | Created using `yield` or `()` |
+| Faster for small datasets | Better for large datasets |
+
+---
+
+## Declarative Programming
+
+Python supports a **declarative style** that focuses on *what* you want, rather than *how* to compute it step-by-step.
+
+<Tabs>
+  <Tab title="Imperative (How)">
+    ```python
+    numbers = [1, 2, 3, 4]
+
+    doubled = []
+
+    for num in numbers:
+        doubled.append(num * 2)
+
+    print(doubled)
+    ```
+  </Tab>
+  <Tab title="Declarative (What)">
+    ```python
+    numbers = [1, 2, 3, 4]
+
+    doubled = list(map(lambda x: x * 2, numbers))
+
+    print(doubled)
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Higher-Order Functions
+
+A **higher-order function** either accepts one or more functions as arguments, or returns a function as its result.
+
+### Passing Functions as Arguments
+
+```python
+def process_numbers(numbers, operation):
+    return [operation(num) for num in numbers]
+
+
+def square(x):
+    return x * x
+
+
+def cube(x):
+    return x ** 3
+
+
+nums = [1, 2, 3, 4]
+
+print(process_numbers(nums, square))
+print(process_numbers(nums, cube))
+print(process_numbers(nums, lambda x: x + 10))
+```
+
+### Returning Functions
+
+```python
+def multiplier(factor):
+
+    def multiply(number):
+        return number * factor
+
+    return multiply
+
+
+double = multiplier(2)
+triple = multiplier(3)
+
+print(double(10))
+print(triple(10))
+```
+
+### Real-World Example
+
+```python
+def process_salary(salary, policy):
+    return policy(salary)
+
+
+def tax(salary):
+    return salary * 0.9
+
+
+def bonus(salary):
+    return salary * 1.2
+
+
+salary = 50000
+
+print(process_salary(salary, tax))
+print(process_salary(salary, bonus))
+```
+
+---
+
+## Built-in Higher-Order Functions
+
+### `map()`
+
+Applies a function to every element of an iterable:
+
+```python
+numbers = [1, 2, 3, 4]
+
+squared = list(map(lambda x: x**2, numbers))
+
+print(squared)
+```
+
+You can also pass a named function when the logic is more complex:
+
+```python
+def get_grade(marks):
+    if marks >= 90:
+        return "A"
+    elif marks >= 75:
+        return "B"
+    elif marks >= 50:
+        return "C"
+    return "F"
+
+
+student_marks = [88, 45, 92, 67]
+
+grades = list(map(get_grade, student_marks))
+
+print(grades)
+```
+
+### `filter()`
+
+Returns only the elements that satisfy a condition:
+
+```python
+numbers = [1, 2, 3, 4, 5, 6]
+
+even_numbers = list(filter(lambda x: x % 2 == 0, numbers))
+
+print(even_numbers)
+```
+
+### `reduce()`
+
+The `reduce()` function (from `functools`) combines all elements into a single value:
+
+```python
+from functools import reduce
+
+numbers = [1, 2, 3, 4]
+
+product = reduce(lambda x, y: x * y, numbers)
+
+print(product)
+```
+
+---
+
+## Functional Pipeline Example
+
+Combine `filter()`, `map()`, and `reduce()` to compute the **sum of squares of even numbers**:
+
+```python
+from functools import reduce
+
+numbers = [1, 2, 3, 4, 5, 6]
+
+evens = filter(lambda x: x % 2 == 0, numbers)
+squares = map(lambda x: x**2, evens)
+
+total = reduce(lambda x, y: x + y, squares)
+
+print(total)
+```
+
+The same pipeline in a single statement:
+
+```python
+from functools import reduce
+
+numbers = [1, 2, 3, 4, 5, 6]
+
+total = reduce(
+    lambda x, y: x + y,
+    map(lambda x: x**2,
+        filter(lambda x: x % 2 == 0, numbers))
+)
+
+print(total)
+```
+
+## Pythonic Alternative
+
+Python often provides a simpler and more readable solution using comprehensions and built-in functions:
+
+```python
+numbers = [1, 2, 3, 4, 5, 6]
+
+total = sum(x**2 for x in numbers if x % 2 == 0)
+
+print(total)
+```
+
+<Tip>
+Use **list comprehensions** and built-in functions like `sum()` for better readability. Use `map()`, `filter()`, and `reduce()` when working with functional pipelines or callback-based APIs.
+</Tip>

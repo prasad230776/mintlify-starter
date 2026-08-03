@@ -1,0 +1,248 @@
+---
+title: "Weather Data Analysis Project: APIs, Pandas, and Charts"
+sidebarTitle: "Weather Analysis"
+description: "Build a complete weather data pipeline — fetch 7 days of real temperature data from the Open-Meteo API, analyze it with pandas, plot it with matplotlib, and save the results."
+---
+
+This project brings together everything you've learned: HTTP APIs, pandas for data processing, matplotlib for visualization, file handling, and a clean `uv`-based project structure. You'll build a real application that fetches live weather data, analyzes it, and saves both a chart and a CSV file — exactly the kind of work data scientists and AI engineers do every day.
+
+The Open-Meteo API is free, requires no API key, and provides historical weather data for any location on Earth. You'll use it to get the past 7 days of temperature data for Paris.
+
+## Project setup
+
+Start with a clean, properly structured project.
+
+### 1. Initialize the project
+
+```bash
+# Create the project directory and initialize uv
+mkdir weather-analysis
+cd weather-analysis
+uv init
+```
+
+### 2. Create the project structure
+
+Organize your files so code, data, and output are clearly separated:
+
+```
+weather-analysis/
+├── data/               # Raw weather CSV files go here
+├── src/                # Python source files
+│   └── main.py         # Main analysis and plotting script
+├── pyproject.toml      # Project configuration and dependencies
+└── .gitignore          # Excludes data/, .venv/, .env, etc.
+```
+
+Create the folders and move the default `main.py` into `src/`:
+
+```bash
+mkdir data src
+mv main.py src/
+```
+
+### 3. Install dependencies
+
+```bash
+uv add requests pandas matplotlib
+```
+
+This creates your virtual environment, installs the three packages, and locks exact versions in `uv.lock` for reproducibility. Every collaborator who runs `uv sync` will get identical installations.
+
+## Fetch 7 days of weather data
+
+The Open-Meteo API accepts date ranges and returns daily temperature maximums and minimums. Use Python's `datetime` module to calculate the date range dynamically:
+
+```python
+import requests
+from datetime import datetime, timedelta
+
+# Calculate the date range for the past 7 days
+today = datetime.now()
+week_ago = today - timedelta(days=7)
+
+# Format dates as YYYY-MM-DD (required by the API)
+start_date = week_ago.strftime("%Y-%m-%d")
+end_date = today.strftime("%Y-%m-%d")
+
+# Build the API URL — Paris coordinates: 48.85°N, 2.35°E
+url = (
+    f"https://api.open-meteo.com/v1/forecast"
+    f"?latitude=48.85&longitude=2.35"
+    f"&start_date={start_date}&end_date={end_date}"
+    f"&daily=temperature_2m_max,temperature_2m_min"
+)
+
+response = requests.get(url)
+data = response.json()
+print(data)
+```
+
+The API responds with a JSON object containing a `daily` key with lists of dates, max temperatures, and min temperatures.
+
+## Load the data into pandas
+
+Transform the API response into a structured DataFrame that's easy to work with:
+
+```python
+import pandas as pd
+
+# Extract the daily section from the API response
+daily_data = data['daily']
+
+# Build a DataFrame from the parallel lists
+df = pd.DataFrame({
+    'date': daily_data['time'],
+    'max_temp': daily_data['temperature_2m_max'],
+    'min_temp': daily_data['temperature_2m_min']
+})
+
+# Convert date strings to proper datetime objects
+df['date'] = pd.to_datetime(df['date'])
+
+print(df)
+```
+
+Your DataFrame will look like this:
+
+```
+        date  max_temp  min_temp
+0 2024-01-08      12.3       5.1
+1 2024-01-09      11.8       4.2
+2 2024-01-10      13.5       6.0
+...
+```
+
+## Visualize the data
+
+Create a clear line chart showing both max and min temperature over the 7-day period:
+
+```python
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(10, 6))
+plt.plot(df['date'], df['max_temp'], marker='o', label='Max Temp')
+plt.plot(df['date'], df['min_temp'], marker='o', label='Min Temp')
+
+plt.xlabel('Date')
+plt.ylabel('Temperature (°C)')
+plt.title('Paris Weather — Past 7 Days')
+plt.legend()
+plt.xticks(rotation=45)   # Rotate date labels so they don't overlap
+plt.tight_layout()        # Adjust layout to prevent label clipping
+
+plt.savefig('weather_chart.png')
+plt.show()
+```
+
+## Save the data to CSV
+
+Store the raw data for future analysis or sharing:
+
+```python
+import os
+
+# Create the data folder if it doesn't exist yet
+if not os.path.exists('data'):
+    os.makedirs('data')
+
+df.to_csv('data/paris_weather.csv', index=False)
+print("Data saved to data/paris_weather.csv")
+```
+
+## Complete script
+
+Here's the full `src/main.py` with all steps combined and an average temperature calculation added:
+
+```python
+import requests
+import pandas as pd
+import matplotlib.pyplot as plt
+from datetime import datetime, timedelta
+import os
+
+# ── 1. Fetch weather data from the Open-Meteo API ──────────────────────────
+today = datetime.now()
+week_ago = today - timedelta(days=7)
+start_date = week_ago.strftime("%Y-%m-%d")
+end_date = today.strftime("%Y-%m-%d")
+
+url = (
+    f"https://api.open-meteo.com/v1/forecast"
+    f"?latitude=48.85&longitude=2.35"
+    f"&start_date={start_date}&end_date={end_date}"
+    f"&daily=temperature_2m_max,temperature_2m_min"
+)
+response = requests.get(url)
+data = response.json()
+
+# ── 2. Load into pandas ─────────────────────────────────────────────────────
+df = pd.DataFrame({
+    'date': pd.to_datetime(data['daily']['time']),
+    'max_temp': data['daily']['temperature_2m_max'],
+    'min_temp': data['daily']['temperature_2m_min']
+})
+
+# ── 3. Calculate average temperature ───────────────────────────────────────
+df['avg_temp'] = (df['max_temp'] + df['min_temp']) / 2
+
+# ── 4. Create the visualization ─────────────────────────────────────────────
+plt.figure(figsize=(10, 6))
+plt.plot(df['date'], df['max_temp'], 'r-o', label='Max')
+plt.plot(df['date'], df['min_temp'], 'b-o', label='Min')
+plt.plot(df['date'], df['avg_temp'], 'g--', label='Average')
+
+plt.xlabel('Date')
+plt.ylabel('Temperature (°C)')
+plt.title('Paris Weather — Past Week')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.xticks(rotation=45)
+plt.tight_layout()
+
+# ── 5. Save the chart and CSV ───────────────────────────────────────────────
+if not os.path.exists('data'):
+    os.makedirs('data')
+
+plt.savefig('data/weather_chart.png')
+df.to_csv('data/paris_weather.csv', index=False)
+
+print(f"Average temperature this week: {df['avg_temp'].mean():.1f}°C")
+print("Chart saved to data/weather_chart.png")
+print("Data saved to data/paris_weather.csv")
+```
+
+Run it:
+
+```bash
+uv run python src/main.py
+```
+
+## What you've accomplished
+
+Look at what this script does in under 50 lines of Python:
+
+- **Connects to a live external API** and handles the JSON response
+- **Works with dates and time arithmetic** using Python's standard library
+- **Processes structured data** using pandas DataFrames
+- **Computes derived metrics** (average temperature from max and min)
+- **Creates a publication-quality chart** with labels, a legend, and a grid
+- **Manages the filesystem** — creates directories and saves multiple output files
+
+This is exactly how real-world data analysis pipelines work.
+
+<Tip>
+  Try fetching weather for your own city. Find your latitude and longitude at [latlong.net](https://www.latlong.net/), then replace `48.85` and `2.35` in the URL with your coordinates.
+</Tip>
+
+## What's next?
+
+Now that you can build and analyze data from APIs, the next step is creating interactive web interfaces. Learn how to build dashboards and chatbots in pure Python using Streamlit.
+
+<Card
+  title="Building UIs with Streamlit"
+  icon="arrow-right"
+  href="/data-analysis/numpy"
+>
+  Create interactive web applications and AI dashboards without writing any HTML
+</Card>

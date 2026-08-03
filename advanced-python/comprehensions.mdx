@@ -1,0 +1,181 @@
+---
+title: "Comprehensions, Iterators, and Generators"
+sidebarTitle: "Comprehensions"
+description: "Write expressive Pythonic code using list, dict, and set comprehensions, the iterator protocol, and memory-efficient generator functions."
+---
+
+Writing "Pythonic" code means leveraging Python's unique features to produce clean, readable, and highly expressive programs. Comprehensions let you transform and filter collections in a single line, the iterator protocol gives you fine-grained control over sequences, and generators let you process data lazily — one item at a time — without ever loading everything into memory at once.
+
+---
+
+## Comprehensions
+
+Comprehensions provide a concise syntax for building new collections by applying an expression to each item in an existing iterable, optionally filtering items with a condition.
+
+<Tabs>
+  <Tab title="List Comprehensions">
+    Create a new list by applying an expression to every item in a loop.
+
+    ```python
+    # Traditional loop
+    squares = []
+    for x in range(5):
+        squares.append(x * x)
+
+    # Pythonic List Comprehension
+    squares = [x * x for x in range(5)]
+    print(squares)  # [0, 1, 4, 9, 16]
+
+    # With a filter condition (only even squares)
+    even_squares = [x * x for x in range(10) if x % 2 == 0]
+    print(even_squares)  # [0, 4, 16, 36, 64]
+    ```
+  </Tab>
+  <Tab title="Dictionary Comprehensions">
+    Create a dictionary dynamically by mapping keys to expressions.
+
+    ```python
+    # Map numbers to their square
+    squares_dict = {x: x * x for x in range(5)}
+    print(squares_dict)  # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
+    ```
+  </Tab>
+  <Tab title="Set Comprehensions">
+    Similar to list comprehensions but wrapped in `{}` — returns only unique elements.
+
+    ```python
+    names = ["alice", "bob", "alice", "charlie"]
+    unique_lengths = {len(name) for name in names}
+    print(unique_lengths)  # {5, 3, 7}
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Iterators
+
+An **iterator** is an object that represents a stream of data and yields one element at a time when you call `next()` on it. Once exhausted, it raises `StopIteration`.
+
+### The Iterator Protocol
+
+To make any object iterable, implement two methods:
+
+1. `__iter__()` — returns the iterator object itself.
+2. `__next__()` — returns the next value; raises `StopIteration` when done.
+
+```python
+# Custom iterator that counts up to a limit
+class Counter:
+    def __init__(self, limit):
+        self.limit = limit
+        self.current = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.current < self.limit:
+            self.current += 1
+            return self.current
+        else:
+            raise StopIteration
+
+for num in Counter(3):
+    print(num)  # Prints: 1, 2, 3
+```
+
+<Note>
+  Every Python `for` loop calls `__iter__()` on the object, then repeatedly calls `__next__()` until `StopIteration` is raised. Built-in types like `list` and `dict` already implement this protocol.
+</Note>
+
+---
+
+## Generators
+
+Generators are a simpler way to build iterators. Instead of writing a full class, you use the `yield` keyword inside a function. A generator **pauses** at each `yield`, hands control back to the caller, and **resumes** from where it left off on the next `next()` call.
+
+### Generator Functions
+
+```python
+def simple_generator():
+    yield "First"
+    yield "Second"
+    yield "Third"
+
+gen = simple_generator()
+print(next(gen))  # "First"
+print(next(gen))  # "Second"
+```
+
+### Generator Expressions
+
+Syntactically identical to list comprehensions but wrapped in parentheses `()`. They produce values **on demand** without storing the entire sequence in memory.
+
+```python
+# List comprehension (creates entire list in memory immediately)
+list_comp = [x * x for x in range(1000000)]
+
+# Generator expression (computes values lazily, one at a time)
+gen_exp = (x * x for x in range(1000000))
+
+print(next(gen_exp))  # 0
+print(next(gen_exp))  # 1
+```
+
+<Tip>
+  **Memory advantage:** Generators are extremely memory-efficient. Use them when processing massive datasets or infinite streams — for example, reading a large log file line by line — where loading everything into memory at once would be impractical.
+</Tip>
+
+---
+
+## Context Managers
+
+Context managers manage resources by guaranteeing setup before and cleanup after a block of code, even if an exception is raised.
+
+### The `with` Statement
+
+The most common context manager you encounter every day is `open()`:
+
+```python
+# File is automatically closed when exiting the block
+with open("data.txt", "w") as file:
+    file.write("Pythonic Programming")
+```
+
+### Creating Custom Context Managers
+
+Use the `@contextmanager` decorator from `contextlib` to build a custom context manager from a generator function:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def managed_resource():
+    print("Acquiring resource... 🔑")
+    try:
+        yield "Active Resource"  # Passes control to the 'with' block
+    finally:
+        print("Releasing resource... 🔒")
+
+with managed_resource() as res:
+    print(f"Using: {res}")
+# Output:
+# Acquiring resource... 🔑
+# Using: Active Resource
+# Releasing resource... 🔒
+```
+
+The code before `yield` acts as setup, the yielded value is bound to the `as` variable, and the code after `yield` (inside `finally`) acts as cleanup.
+
+---
+
+## Comparison: List vs. Generator
+
+| Feature | List Comprehension | Generator Expression |
+|---------|-------------------|---------------------|
+| Syntax | `[expr for x in it]` | `(expr for x in it)` |
+| Memory | Stores all values immediately | Produces values on demand |
+| Reusable | Yes — can iterate multiple times | No — exhausted after one pass |
+| Speed (first value) | Slower (builds whole list) | Faster (yields immediately) |
+| Best for | Small-to-medium datasets | Large or infinite sequences |

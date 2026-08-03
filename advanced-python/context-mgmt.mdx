@@ -1,0 +1,272 @@
+---
+title: "Context Managers: Resource Lifecycle Management"
+sidebarTitle: "Context Managers"
+description: "Learn how context managers automate setup and cleanup, how to build them using classes or generators, and how FastAPI applies the same mechanism for dependency cleanup."
+---
+
+A **context manager** is an object that performs automatic setup before a block of code runs and guaranteed cleanup after it finishes — even when an exception occurs. You interact with context managers through the `with` statement, and they appear constantly in real Python code: opening files, acquiring database connections, managing locks, and handling network sockets.
+
+---
+
+## The Most Common Context Manager
+
+Most Python developers use a context manager without realizing it:
+
+```python
+with open("students.txt") as file:
+    print(file.read())
+```
+
+Here is exactly what happens step by step:
+
+<Steps>
+  <Step title="Create the file object">
+    `open("students.txt")` creates a file object and returns it.
+  </Step>
+  <Step title="Assign to variable">
+    The object is assigned to `file` — the variable after `as`.
+  </Step>
+  <Step title="Execute the block">
+    `print(file.read())` runs inside the `with` block.
+  </Step>
+  <Step title="Automatic cleanup">
+    When execution leaves the `with` block (normally or via exception), Python automatically closes the file.
+  </Step>
+</Steps>
+
+---
+
+## How `with` Works Internally
+
+Any object used with `with` must implement two special methods:
+
+- `__enter__()` — performs setup and returns the value bound to the `as` variable.
+- `__exit__()` — performs cleanup; receives exception info if one occurred.
+
+Conceptually, this code:
+
+```python
+with resource as value:
+    print(value)
+```
+
+is equivalent to:
+
+```python
+resource = ...
+value = resource.__enter__()
+try:
+    print(value)
+finally:
+    resource.__exit__(...)
+```
+
+---
+
+## Creating a Context Manager Using a Class
+
+You can create a context manager by implementing `__enter__` and `__exit__` on any class:
+
+```python
+class MyContext:
+    def __enter__(self):
+        print("Setup")
+        return "Hello"
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        print("Cleanup")
+
+with MyContext() as message:
+    print(message)
+# Output:
+# Setup
+# Hello
+# Cleanup
+```
+
+The variable after `as` receives whatever `__enter__` returns.
+
+---
+
+## Generator-Based Context Managers
+
+For simple setup/cleanup, writing a full class is unnecessary. Use the `@contextmanager` decorator from `contextlib` instead:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def my_context():
+    print("Setup")
+    yield "Hello"
+    print("Cleanup")
+
+with my_context() as message:
+    print(message)
+# Output:
+# Setup
+# Hello
+# Cleanup
+```
+
+The `yield` divides the function into two parts:
+
+| Part | When it runs |
+|------|-------------|
+| Code **before** `yield` | Before entering the `with` block (setup) |
+| The **yielded value** | Becomes the `as` variable |
+| Code **after** `yield` | After the `with` block exits (cleanup) |
+
+---
+
+## Exception Handling Inside Context Managers
+
+Understanding how exceptions travel through context managers is essential for writing correct resource-management code.
+
+### Normal Completion
+
+On normal exit, Python resumes the generator with `next(generator)`, so cleanup code after `yield` executes:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def my_context():
+    print("Setup")
+    yield "Hello"
+    print("Cleanup")
+
+with my_context() as message:
+    print(message)
+# Setup → Hello → Cleanup
+```
+
+### Exception in the `with` Block
+
+When an exception escapes the `with` block, Python **does not** call `next(generator)`. Instead, it calls `generator.throw(exception)`, injecting the exception back into the generator at the suspended `yield`:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def my_context():
+    try:
+        yield "Hello"
+        print("After Yield")   # Never executes on exception
+    finally:
+        print("Cleanup")       # Always executes
+
+with my_context() as message:
+    print(message)
+    raise Exception("Something went wrong")
+# Output:
+# Hello
+# Cleanup
+# Traceback...
+```
+
+### Catching the Exception in the Generator
+
+The generator itself can handle the exception:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def my_context():
+    try:
+        yield "Hello"
+        print("After Yield")
+    except Exception as e:
+        print("Generator caught:", e)
+    finally:
+        print("Cleanup")
+
+with my_context() as message:
+    print(message)
+    raise Exception("Error")
+# Output:
+# Hello
+# Generator caught: Error
+# Cleanup
+```
+
+<Note>
+  Since the exception was thrown into the generator and the generator caught it (without re-raising), no traceback is produced. The `finally` block always runs regardless.
+</Note>
+
+---
+
+## Complete Step-by-Step Example
+
+This example demonstrates the full execution order when both the `with` block and the generator have `try/finally` clauses:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def my_context():
+    try:
+        data = "my data"
+        yield data
+        print("after yield")
+    except Exception as e:
+        print("from generator:", e)
+    finally:
+        print("in generator finally")
+
+with my_context() as context_data:
+    try:
+        print(context_data)
+        raise Exception("error")
+    finally:
+        print("in context finally")
+```
+
+Output:
+
+```
+my data
+in context finally
+from generator: error
+in generator finally
+```
+
+The `with` block's `finally` runs first (before the exception leaves the block), then `generator.throw()` injects the exception back, the generator's `except` catches it, and the generator's `finally` runs last.
+
+---
+
+## FastAPI Uses the Same Mechanism
+
+FastAPI uses generator-based context managers for dependency cleanup. The endpoint executes while the generator is suspended at `yield`, and cleanup runs after the response is prepared:
+
+```python
+from fastapi import Depends, FastAPI
+
+app = FastAPI()
+
+def get_message():
+    print("Creating resource")
+    try:
+        yield "Hello"
+    finally:
+        print("Cleaning resource")
+
+@app.get("/")
+def home(message: str = Depends(get_message)):
+    return {"message": message}
+```
+
+FastAPI **first** resumes the generator (running cleanup) and **then** sends the HTTP response to the client. This guarantees that database connections, file handles, and other resources are always properly released.
+
+---
+
+## Key Takeaways
+
+- A context manager automatically performs setup and cleanup.
+- The `with` statement works with any object implementing `__enter__()` and `__exit__()`.
+- `@contextmanager` provides a concise way to create context managers using generator functions.
+- Normal completion resumes the generator with `next(generator)`.
+- Exceptions resume the generator with `generator.throw(exception)`, injecting the error at the suspended `yield`.
+- `finally` always executes, making context managers the correct tool for resource management.
+- FastAPI's `yield` dependencies are built on exactly this mechanism.

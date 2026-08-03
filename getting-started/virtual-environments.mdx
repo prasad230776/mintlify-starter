@@ -1,0 +1,173 @@
+---
+title: "Python Virtual Environments Explained"
+sidebarTitle: "Virtual Environments"
+description: "Create and activate a Python virtual environment for every project to isolate dependencies and avoid version conflicts between projects."
+icon: "box"
+---
+
+When you install Python packages for one project, they land in a shared location that all your other projects can see. This causes problems the moment two projects need different versions of the same package. Virtual environments solve this by giving each project its own private Python installation.
+
+## Your Python installation
+
+When you installed Python earlier, it landed in a specific folder on your computer:
+- **Windows**: `C:\Users\[YourName]\AppData\Local\Programs\Python\Python313\`
+- **macOS**: `/Library/Frameworks/Python.framework/Versions/3.13/`
+- **Linux**: `/usr/bin/python3`
+
+This is your "system Python" — shared by everything on your computer.
+
+## The problem with sharing
+
+Imagine you are working on two projects:
+- **Project A** needs version 1.0 of a library
+- **Project B** needs version 2.0 of the same library
+
+If you install version 2.0 for Project B, you just broke Project A. This is where virtual environments save the day.
+
+## What are virtual environments?
+
+A virtual environment is like a private copy of Python for each project. Think of it as:
+- A separate folder for each project
+- Its own Python interpreter
+- Its own location to install packages
+- Complete isolation from every other project
+
+<Note>
+  Virtual environments are so important that you should create a new one for **every** project. It is a Python best practice that will save you from many headaches.
+</Note>
+
+## Understanding packages
+
+Before creating your first virtual environment, it helps to understand what packages are:
+
+**Packages** are pre-written code that others have created and shared. Instead of writing everything from scratch, you import and use these packages:
+- `requests` — for downloading web pages
+- `pandas` — for working with data
+- `openai` — for using AI models
+
+Each package has different versions, and different projects might need different versions. Virtual environments keep those versions from clashing.
+
+## Create your first virtual environment
+
+Let's create a virtual environment for your `python-for-ai` project. You have two methods:
+
+### Method 1: VS Code Command Palette (easier)
+
+1. Open your project in VS Code
+2. Press `Ctrl/Cmd + Shift + P`
+3. Type **Python: Create Environment**
+4. Select **Venv**
+5. Select your Python installation
+6. VS Code creates and activates everything for you!
+
+### Method 2: Terminal command
+
+1. Open the terminal in VS Code (View → Terminal)
+2. Make sure you are in your project folder
+3. Run the appropriate command for your OS:
+
+<Tabs>
+  <Tab title="Windows">
+    ```bash
+    python -m venv .venv
+    ```
+  </Tab>
+  <Tab title="macOS/Linux">
+    ```bash
+    python3 -m venv .venv
+    ```
+  </Tab>
+</Tabs>
+
+What this command does:
+- `python -m venv` — run Python's built-in virtual environment module
+- `.venv` — the name of the folder to create (`.venv` with a dot is the standard convention)
+
+## What just happened?
+
+Your project folder now contains a new `.venv` directory:
+
+```
+python-for-ai/
+├── .venv/          # Your virtual environment (hidden folder)
+├── hello.py        # Your code
+└── python-for-ai.code-workspace
+```
+
+<Note>
+  The dot in `.venv` makes it a hidden folder on Mac/Linux. This keeps your project explorer clean since you rarely need to browse inside it.
+</Note>
+
+Inside `.venv` you will find:
+- A copy of the Python interpreter
+- A location to install packages
+- Scripts to activate and deactivate the environment
+
+## Activate your virtual environment
+
+VS Code makes activation effortless:
+
+1. Press `Ctrl/Cmd + Shift + P` to open the Command Palette
+2. Type **Python: Select Interpreter**
+3. Choose the entry that says `.venv` (it shows the full path like `./.venv/bin/python`)
+4. That's it — VS Code activates the environment automatically for every terminal you open
+
+You will know it is working when you see `(.venv)` at the start of your terminal prompt:
+
+```bash
+(.venv) PS C:\...\python-for-ai>
+```
+
+<Tip>
+  This is the recommended approach. VS Code remembers your choice and automatically activates the virtual environment every time you open the project.
+</Tip>
+
+## Common issues
+
+<AccordionGroup>
+  <Accordion title="Command not found" icon="circle-exclamation">
+    If `python -m venv` does not work, you may need to install the venv module:
+
+    **Ubuntu/Debian:**
+    ```bash
+    sudo apt install python3-venv
+    ```
+
+    On other systems it should come bundled with Python by default.
+  </Accordion>
+
+  <Accordion title="Permission denied" icon="lock">
+    On macOS/Linux, you may need to make the activation script executable:
+    ```bash
+    chmod +x .venv/bin/activate
+    ```
+  </Accordion>
+
+  <Accordion title="VS Code not recognizing the venv" icon="code">
+    1. Reload the VS Code window: `Ctrl/Cmd + Shift + P` → **Developer: Reload Window**
+    2. Select the interpreter again via **Python: Select Interpreter**
+    3. Make sure the Python extension is installed
+  </Accordion>
+</AccordionGroup>
+
+## What about Anaconda?
+
+You may have heard of Anaconda — another tool for managing Python environments and packages that is popular in the data science world because it ships pre-loaded with many packages.
+
+However, it is not recommended unless you have a specific reason to use it.
+
+<Tip>
+  Stick with Python's built-in virtual environments. You get a lighter, faster, and simpler setup that works everywhere — including cloud servers and CI pipelines where Anaconda is rarely available.
+</Tip>
+
+## What's next?
+
+Your virtual environment is ready. Now let's learn how to install Python packages inside it.
+
+<Card
+  title="Python Packages and pip"
+  icon="box"
+  href="/getting-started/packages-and-pip"
+>
+  Understand pip and how to manage packages in your virtual environment.
+</Card>

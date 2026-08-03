@@ -1,0 +1,248 @@
+---
+title: "Python Modules & Packages: Organise Your Code"
+sidebarTitle: Modules & Packages
+description: "Learn to create and import modules, build packages with __init__.py, use the Standard Library, and make HTTP requests with the requests library."
+---
+
+As your Python programs grow larger, keeping all your code in one file becomes impractical. Python solves this through **modules** and **packages** — a way to split your code into logical, reusable pieces. Python also ships with a rich **Standard Library** so you rarely need to reinvent the wheel.
+
+---
+
+## What is a Module?
+
+A **module** is simply a Python file (with a `.py` extension) containing variables, functions, or classes that you want to reuse in other parts of your program.
+
+### Creating and Importing a Module
+
+Suppose you create a file named `calculator.py`:
+
+```python title="calculator.py"
+def add(a, b):
+    return a + b
+
+def subtract(a, b):
+    return a - b
+
+PI = 3.14159
+```
+
+You can use these functions in another file in the same folder by importing it:
+
+```python title="main.py"
+import calculator
+
+result = calculator.add(5, 3)
+print(result)           # 8
+print(calculator.PI)    # 3.14159
+```
+
+---
+
+## What is a Package?
+
+A **package** is a directory (folder) that contains multiple modules. It allows you to organise related modules hierarchically.
+
+### The Role of `__init__.py`
+
+To turn a standard folder into a Python package, it must contain a file named `__init__.py`. This file does several things:
+
+<AccordionGroup>
+  <Accordion title="1. Marks the directory as importable">
+    It tells Python that this directory is an importable package.
+  </Accordion>
+  <Accordion title="2. Runs initialisation code">
+    Python executes `__init__.py` first when the package or any sub-module is imported.
+  </Accordion>
+  <Accordion title="3. Creates a public API">
+    Import sub-modules inside `__init__.py` to make them accessible directly from the package root:
+
+    ```python title="mypackage/__init__.py"
+    from .utils import format_text
+    ```
+
+    Now consumers can write:
+
+    ```python
+    from mypackage import format_text
+    ```
+  </Accordion>
+  <Accordion title="4. Controls wildcard imports">
+    Define a list called `__all__` to restrict what gets imported when someone uses `from package import *`:
+
+    ```python
+    __all__ = ['utils']
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Python's Standard Library Essentials
+
+Python follows a "batteries included" philosophy — powerful built-in modules are ready to use immediately without installing anything.
+
+### `pathlib` — Filesystem Paths
+
+Modern Python uses `pathlib` for object-oriented filesystem paths:
+
+```python
+from pathlib import Path
+
+# Get the current working directory
+current_dir = Path.cwd()
+file_path = current_dir / "data" / "users.json"
+
+# Check if path exists
+print(file_path.exists())
+
+# Read text easily
+if file_path.exists():
+    content = file_path.read_text()
+```
+
+### `os` — Operating System Interface
+
+Use `os` for interacting with the operating system:
+
+```python
+import os
+
+# Get current working directory
+print(os.getcwd())
+
+# Get environment variables
+database_url = os.environ.get("DATABASE_URL", "sqlite:///local.db")
+```
+
+### `datetime` — Dates and Times
+
+`datetime` provides classes for manipulating dates and times:
+
+```python
+import datetime
+
+# Current date and time
+now = datetime.datetime.now()
+print(now)
+
+# Formatting to string (strftime)
+formatted = now.strftime("%Y-%m-%d %H:%M:%S")
+
+# Parsing string to datetime (strptime)
+parsed = datetime.datetime.strptime("2026-07-20", "%Y-%m-%d")
+```
+
+### `uuid` — Unique Identifiers
+
+`uuid` generates RFC 4122 compliant universally unique identifiers:
+
+```python
+import uuid
+
+# Generate a random UUID (UUID4)
+unique_id = uuid.uuid4()
+print(unique_id)  # e.g., "d3b07384-d113-4956-a5cc-484d2d476100"
+```
+
+### `json` — JSON Serialisation
+
+JSON is the standard data format for web APIs. Python's `json` module parses and serialises JSON:
+
+```python
+import json
+
+data = {"name": "Alice", "role": "admin"}
+
+# Serialisation (Dict -> JSON String)
+json_str = json.dumps(data)
+
+# Deserialization (JSON String -> Dict)
+parsed_data = json.loads(json_str)
+```
+
+### `string` — String Constants
+
+The `string` module provides useful predefined string constants commonly used for text processing, validation, and random string generation:
+
+```python
+import string
+```
+
+| Constant | Description |
+|----------|-------------|
+| `string.ascii_lowercase` | Lowercase letters (`a-z`) |
+| `string.ascii_uppercase` | Uppercase letters (`A-Z`) |
+| `string.ascii_letters` | All English letters (`a-zA-Z`) |
+| `string.digits` | Digits (`0-9`) |
+| `string.hexdigits` | Hexadecimal digits |
+| `string.octdigits` | Octal digits (`0-7`) |
+| `string.punctuation` | Special characters (`!@#$...`) |
+| `string.whitespace` | Space, tab, newline, etc. |
+| `string.printable` | All printable ASCII characters |
+
+```python
+import string
+
+print(string.ascii_letters)
+print(string.digits)
+print(string.punctuation)
+```
+
+#### Generate a Random Password
+
+```python
+import random
+import string
+
+characters = (
+    string.ascii_letters +
+    string.digits +
+    string.punctuation
+)
+
+password = "".join(random.choice(characters) for _ in range(12))
+print(password)
+```
+
+---
+
+## Third-Party Packages — `requests`
+
+While the Standard Library includes `urllib` for HTTP requests, the community standard is the third-party **`requests`** library because of its clean, human-readable API.
+
+Install it inside your virtual environment first:
+
+```bash
+pip install requests
+```
+
+### Making HTTP Requests
+
+```python
+import requests
+
+# 1. GET Request
+response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
+if response.status_code == 200:
+    post_data = response.json()
+    print("Title:", post_data["title"])
+
+# 2. POST Request (sending JSON data)
+payload = {
+    "title": "Hello FastAPI",
+    "body": "Learning about modules and packages",
+    "userId": 1
+}
+headers = {"Content-Type": "application/json"}
+post_response = requests.post(
+    "https://jsonplaceholder.typicode.com/posts",
+    json=payload,
+    headers=headers
+)
+print("Status Code:", post_response.status_code)  # 201 Created
+print("Response JSON:", post_response.json())
+```
+
+<Tip>
+Use the `json=` parameter in `requests.post()` to automatically serialise a dictionary to JSON and set the correct `Content-Type` header in one step.
+</Tip>

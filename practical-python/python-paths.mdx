@@ -1,0 +1,321 @@
+---
+title: "Python Paths: How Python Finds Your Files and Modules"
+sidebarTitle: "Python Paths"
+description: "Master the mental model for file paths vs module imports, understand sys.path, fix common FileNotFoundError and ModuleNotFoundError mistakes, and use the -m flag correctly."
+---
+
+Understanding paths is arguably the most confusing part of Python for beginners. You'll hit `FileNotFoundError` and `ModuleNotFoundError` at some point — everyone does. This page gives you the mental model and the practical fixes so you can debug these errors quickly when they happen.
+
+Don't worry if some of this doesn't click immediately. Come back to this page when you run into a path error in a real project — that's when it'll make the most sense.
+
+## The mental model
+
+When working with multiple files, always ask yourself two questions:
+
+1. **Where am I?** — What folder is my Python script running from?
+2. **Where do I want to go?** — What file or module do I need?
+
+Then navigate accordingly:
+
+```python
+# From script.py, accessing different locations:
+"data/sales.csv"        # Go DOWN into a subfolder
+"../config.json"        # Go UP one level to parent folder
+"helper.py"             # Same folder — just use the filename
+
+# For Python module imports:
+import helper           # Same folder — no path needed
+import data.processor   # Down into data subfolder (data/processor.py)
+
+# To import from a parent folder:
+import sys
+sys.path.append("..")   # Tell Python to look one level up
+import parent_module    # Now this works
+```
+
+## The fundamental rule
+
+When Python runs a script, it sets its "current working directory" to a specific folder. All file paths are resolved relative to that folder.
+
+```python
+import os
+
+# See exactly where Python is currently looking for files
+print(os.getcwd())
+```
+
+Run this whenever you're confused about paths — it shows you the ground truth.
+
+## Finding files: a concrete example
+
+Given this folder structure:
+
+```
+my-project/
+├── script.py
+├── data.txt
+└── folder/
+    └── other.txt
+```
+
+When `script.py` runs:
+
+```python
+# Python CAN find these:
+open("data.txt")            # Same folder as script.py ✅
+open("folder/other.txt")    # Navigate into subfolder ✅
+
+# Python CANNOT find these:
+open("other.txt")           # Wrong — it's inside folder/, not at root ❌
+open("../parent.txt")       # Looks in parent folder — doesn't exist here ❌
+```
+
+## Files vs modules — a key distinction
+
+Python handles regular data files and Python module files differently, and mixing up the two causes most beginner path errors:
+
+**Regular files (CSV, TXT, JSON, images):**
+
+```python
+# Use open() with a slash-separated path
+with open("data/sales.csv", "r") as file:
+    content = file.read()
+```
+
+**Python module files (.py files):**
+
+```python
+# Use import with dot notation — no slashes, no .py extension
+import mymodule                     # Looks for mymodule.py in sys.path
+from folder.utils import helper     # Looks for folder/utils.py
+```
+
+## How Python finds modules
+
+When you write `import something`, Python searches a list of directories called `sys.path`. You can inspect it yourself:
+
+```python
+import sys
+print(sys.path)  # A list of folders Python checks, in order
+```
+
+Python searches in this order:
+
+1. The folder containing the script you ran
+2. Python's built-in standard library folders
+3. Installed third-party packages in `site-packages`
+
+## Absolute vs relative imports
+
+Inside a package, you can reference other modules in two ways:
+
+**Absolute import** — uses the full path from the project root:
+```python
+from mypackage.utils import format_text
+```
+
+**Relative import** — uses leading dots to mean "current directory" or "parent directory":
+```python
+from .utils import format_text   # . = current package directory
+from ..core import database      # .. = parent package directory
+```
+
+<Warning>
+  **Always use absolute imports.** Relative imports break when you run a file directly as a script (e.g., `python mypackage/utils.py`). Python raises `ImportError: attempted relative import with no known parent package` because it doesn't know the package context. Absolute imports are clearer, safer, and work in all situations.
+</Warning>
+
+## Package initialization: `__init__.py` and `__all__`
+
+When a folder contains an `__init__.py` file, Python treats it as a **package** — a collection of related modules. The `__init__.py` file runs automatically when anyone imports your package.
+
+You can use `__all__` to control what gets exported when someone writes `from mypackage import *`:
+
+```python
+# mypackage/__init__.py
+# Only expose 'utils' when the user does 'from mypackage import *'
+__all__ = ['utils']
+```
+
+## The `__name__ == "__main__"` block
+
+When Python runs a file directly, it sets the special variable `__name__` to `"__main__"`. When the same file is imported by another script, `__name__` is set to the module's name instead.
+
+Use this pattern to write code that only runs when a file is executed directly:
+
+```python
+# calculator.py
+
+def add(a, b):
+    return a + b
+
+# This block runs ONLY when you do: python calculator.py
+# It does NOT run when another script does: import calculator
+if __name__ == "__main__":
+    print("Testing calculator...")
+    print(add(10, 5) == 15)   # True
+```
+
+## Running modules with the `-m` flag
+
+### The scenario
+
+Consider this project layout:
+
+```
+myproject/
+├── main.py
+└── mypackage/
+    ├── utils.py
+    └── helper.py
+```
+
+Inside `utils.py`:
+
+```python
+from mypackage.helper import greet
+```
+
+### The mistake
+
+If you navigate into `mypackage/` and run `python utils.py`, Python crashes:
+
+```
+ModuleNotFoundError: No module named 'mypackage'
+```
+
+**Why?** Python adds the directory of the executed script (`myproject/mypackage/`) to `sys.path`. It doesn't know `mypackage` exists one level up.
+
+### The solutions
+
+**Solution 1: Use the `-m` flag (recommended)**
+
+Always run scripts from the **project root** using the `-m` flag. This preserves the package hierarchy:
+
+```bash
+# Navigate to the project root
+cd myproject
+
+# Run the module using dot notation (no .py extension)
+python -m mypackage.utils
+```
+
+**Solution 2: Set the `PYTHONPATH` environment variable**
+
+Tell Python where to look by pointing `PYTHONPATH` at your project root:
+
+```bash
+# macOS / Linux
+export PYTHONPATH=.
+python mypackage/utils.py
+
+# Windows PowerShell
+$env:PYTHONPATH="."
+python mypackage/utils.py
+```
+
+## Adding folders to Python's search path manually
+
+Sometimes you need Python to look in a directory that isn't on `sys.path` by default:
+
+```python
+import sys
+
+# Add any folder to Python's search path
+sys.path.append("/path/to/my/folder")
+
+# Import from that folder
+import mymodule
+```
+
+A common pattern for importing from a parent folder:
+
+```python
+import sys
+import os
+
+# Navigate up one level from the current script's location
+parent = os.path.dirname(os.path.dirname(__file__))
+sys.path.append(parent)
+```
+
+## Common error fixes
+
+<AccordionGroup>
+  <Accordion title="FileNotFoundError: No such file or directory">
+    The file path is wrong or your script is running from a different folder than you expect.
+
+    ```python
+    # Debug it:
+    import os
+    print("Running from:", os.getcwd())
+    print("Files in this folder:", os.listdir())
+    ```
+
+    **Fix:** Use the correct relative path from your current directory, or check that you're running the script from the right folder.
+  </Accordion>
+
+  <Accordion title="ModuleNotFoundError: No module named 'X'">
+    Python can't find the module in any of the folders it searches.
+
+    ```python
+    # See where Python currently looks:
+    import sys
+    print("Python searches in:", sys.path)
+    ```
+
+    **Fix:** Make sure the module's folder is in `sys.path`, or run the script from the project root with the `-m` flag.
+  </Accordion>
+
+  <Accordion title="Mixing up files and modules">
+    Regular files use slash-separated paths; Python modules use dot notation.
+
+    ```python
+    # Wrong — causes a SyntaxError:
+    import data/helpers
+
+    # Right — for a file at data/helpers.py:
+    import data.helpers
+    ```
+  </Accordion>
+
+  <Accordion title="Running from the wrong folder">
+    Your script works in VS Code but fails in the terminal? You're probably in a different directory.
+
+    ```python
+    # Check first:
+    import os
+    print("Running from:", os.getcwd())
+    ```
+
+    **Fix:** `cd` to the correct directory, or use VS Code's play button (it runs from the file's folder).
+  </Accordion>
+
+  <Accordion title="Backslash paths on macOS or Linux">
+    Windows uses backslashes; macOS and Linux use forward slashes. Forward slashes work on all platforms.
+
+    ```python
+    # Works everywhere:
+    "data/sales.csv"
+
+    # Works only on Windows:
+    "data\\sales.csv"
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Keep it simple
+
+For now, follow this practical advice:
+
+- Keep related files in the same folder whenever possible
+- Run scripts using the VS Code play button — it's predictable
+- When confused about paths, print `os.getcwd()` to see exactly where you are
+- Use the `-m` flag when working with packages that import each other
+
+<Card
+  title="Organizing Code"
+  icon="puzzle-piece"
+  href="/practical-python/organizing-code"
+>
+  Learn to split code into reusable helper functions across multiple files
+</Card>

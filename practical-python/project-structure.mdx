@@ -1,0 +1,129 @@
+---
+title: "Python Project Structure: Organize Files and Folders"
+sidebarTitle: "Project Structure"
+description: "Set up a professional Python project layout with separate data and output folders, create a real CSV dataset, and run your first structured analysis script."
+---
+
+So far, you've been writing single Python files. But real projects have multiple files, folders, and resources that all need to work together. Good organization isn't just about aesthetics — it makes your code easier to understand, easier to maintain, and much easier to share with others.
+
+In this section, you'll organize your existing `python-for-ai` workspace with a proper project structure using a sales analysis project as the example.
+
+## Organize your workspace
+
+You already have a `python-for-ai` workspace from the beginning of the course. Let's add a structured project folder inside it:
+
+1. Open your `python-for-ai` workspace in VS Code
+2. Create a `sales-analysis` folder inside it
+3. Inside `sales-analysis`, create two subfolders: `data` and `output`
+
+Your final structure should look like this:
+
+```
+python-for-ai/
+├── hello.py              # Your existing practice file
+└── sales-analysis/       # New project folder
+    ├── data/             # CSV files and raw input data
+    └── output/           # Generated files and results
+```
+
+<Tip>
+  Create folders in VS Code by right-clicking in the Explorer panel and selecting **New Folder**, or by clicking the new folder icon at the top of the Explorer sidebar.
+</Tip>
+
+## Create the data file
+
+Inside `sales-analysis/data/`, create a file called `sales.csv` and paste in this content:
+
+```csv
+date,product,quantity,price
+2024-01-01,Laptop,2,999.99
+2024-01-01,Mouse,5,29.99
+2024-01-02,Keyboard,3,79.99
+2024-01-02,Monitor,1,299.99
+2024-01-03,Laptop,1,999.99
+2024-01-03,Mouse,10,29.99
+2024-01-04,Keyboard,2,79.99
+2024-01-05,Monitor,2,299.99
+```
+
+<Note>
+  Make sure the file is named `sales.csv` with a `.csv` extension, not `sales.csv.txt`. In VS Code, the file extension is always visible — double-check it in the Explorer panel.
+</Note>
+
+## Understand file paths
+
+When your code needs to load a file, Python looks for it relative to the folder your script is running from. Here's how paths work in this project:
+
+```python
+# When analyzer.py runs from the sales-analysis folder:
+"data/sales.csv"          # Looks inside the data subfolder
+"output/report.json"      # Saves to the output subfolder
+
+# Visualizing the relationships:
+# python-for-ai/
+#   └── sales-analysis/
+#       ├── analyzer.py      ← Your script lives here
+#       ├── data/sales.csv   ← Your data lives here
+#       └── output/          ← Results go here
+```
+
+## Create your first script
+
+In the `sales-analysis` folder (not in a subfolder), create a file called `analyzer.py`:
+
+```python
+import os
+
+# Confirm where Python is currently running from
+print("Current directory:", os.getcwd())
+
+# Verify that the data file can be found
+data_path = "data/sales.csv"
+if os.path.exists(data_path):
+    print(f"✅ Found {data_path}")
+else:
+    print(f"❌ Cannot find {data_path}")
+    print("Make sure you're running from the sales-analysis folder!")
+```
+
+## Run your code
+
+VS Code gives you two easy ways to run Python:
+
+### Option 1: The Play button
+
+1. Open `analyzer.py` in VS Code
+2. Click the ▶ (play) button in the top right corner
+3. Output appears in the terminal panel at the bottom
+
+### Option 2: Interactive mode (recommended for learning)
+
+1. Open `analyzer.py` in VS Code
+2. Place your cursor on a line or select a block of code
+3. Press **Shift+Enter**
+4. The code runs in an interactive Python window with instant feedback
+
+<Tip>
+  Interactive mode (Shift+Enter) is excellent for learning — you can run one line at a time and inspect the results immediately. This is how data scientists work every day.
+</Tip>
+
+<Note>
+  By keeping `analyzer.py` at the project root level (alongside the `data` and `output` folders, not inside them), relative file paths stay simple and work correctly with both the play button and interactive mode.
+</Note>
+
+## Best practices for project layout
+
+Follow these four rules on every new project:
+
+1. **Keep data separate from code** — Never mix raw `.csv` files with your `.py` files
+2. **Use clear folder names** — `data/` for input, `output/` for results, `src/` for complex projects
+3. **Keep your main script at the top level** — Your entry-point script should live in the project root, not buried in subfolders
+4. **Test incrementally** — Use Shift+Enter to run and verify small sections of code as you write them
+
+<Card
+  title="Python Paths"
+  icon="route"
+  href="/practical-python/python-paths"
+>
+  Learn how Python finds files and how to fix path-related errors
+</Card>

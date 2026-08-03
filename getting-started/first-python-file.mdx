@@ -1,0 +1,249 @@
+---
+title: "Write and Run Your First Python Program"
+sidebarTitle: "First Python File"
+description: "Create a hello.py file in VS Code, run it three different ways, and understand exactly what happens when Python executes your code."
+icon: "laptop-code"
+---
+
+You have Python installed and VS Code configured — now it is time to write and run your first real Python program. Along the way you will learn not just how to click "Run," but what is actually happening behind the scenes when Python executes your code.
+
+## Create a new file
+
+With your `python-for-ai` project open in VS Code:
+
+1. Click the **New File** button in the Explorer panel (a page icon with a `+`)
+2. Name the file `hello.py`
+3. Press **Enter**
+
+<Warning>
+  Make sure to include the `.py` extension. This tells both VS Code and Python that the file contains Python code.
+</Warning>
+
+## Understanding file extensions
+
+File extensions tell your computer and VS Code what type of file you are working with:
+
+- `.txt` — plain text, no special formatting
+- `.md` — Markdown, used for documentation
+- `.py` — Python source code
+
+When you save a file with `.py`, VS Code adds syntax highlighting, enables Python-specific features, and shows "Python" in the bottom-right status bar.
+
+## Write your first program
+
+In your `hello.py` file, type the following:
+
+```python
+print("Hello, World!")
+print("I'm learning Python for AI")
+```
+
+<Note>
+  The `print()` function displays text or values on your screen. You will use it throughout this course to see what your code is doing.
+</Note>
+
+Notice how VS Code colors your code: `print` is highlighted as a built-in function and the text in quotes appears in a different color. This syntax highlighting helps you spot errors quickly.
+
+## Select the Python interpreter
+
+Before running your code, make sure VS Code is using the right Python:
+
+1. Look at the bottom-right corner of VS Code
+2. You should see something like **Python 3.x.x**
+3. If not, click that area and choose **Select Interpreter**
+4. Choose the Python version you installed earlier
+
+<Note>
+  You are using the main Python installation for now. Later in the course you will learn about virtual environments for more advanced project management.
+</Note>
+
+## Run your program
+
+There are three ways to run your Python file:
+
+**Method 1: Run button (easiest)**
+- Click the triangle **▶ Run** button in the top-right corner
+- Or click the dropdown arrow next to it and select **Run Python File**
+
+**Method 2: Right-click menu**
+- Right-click anywhere inside your code
+- Select **Run Python File in Terminal**
+
+**Method 3: Keyboard shortcut**
+- Press `Ctrl + F5` (Windows/Linux) or `Cmd + F5` (macOS)
+
+## Understanding the output
+
+When you run your code the terminal opens at the bottom. You will see something like:
+
+```bash
+cd /path/to/your/project
+/path/to/python /path/to/your/project/hello.py
+Hello, World!
+I'm learning Python for AI
+```
+
+What is happening here:
+1. **First line** — VS Code navigates to your project folder
+2. **Second line** — VS Code runs Python with the full path to your file
+3. **Following lines** — your program's output
+
+Do not worry about the long paths — VS Code handles all of that automatically. The important part is your output appearing at the bottom.
+
+## What's happening behind the scenes?
+
+When you click the Run button, VS Code runs a terminal command on your behalf. Understanding that command helps you later when working from servers, automation scripts, or CI pipelines.
+
+### The basic command
+
+At its core, running a Python file is:
+
+```bash
+python hello.py
+```
+
+This tells your computer:
+1. **`python`** — find the Python interpreter
+2. **`hello.py`** — open this file and execute the code inside
+
+### How Python executes your code
+
+Here is exactly what happens when you run `python hello.py`:
+
+1. **Python reads your file** — opens `hello.py` and reads the text
+2. **Checks syntax correctness** — before doing anything else, Python checks the entire file for syntax errors. If it finds one, it stops immediately and shows an error. No code runs.
+3. **Interprets the code** — converts your code into bytecode (instructions the computer understands)
+4. **Executes line by line** — runs each instruction from top to bottom, left to right, printing any output in the terminal
+
+<Note>
+  Python always executes code **top to bottom** and **left to right**. The order of your code matters!
+</Note>
+
+```python
+# Step 1: Python checks the entire file is syntactically correct.
+# Step 2: It then executes line by line:
+
+print("Hello, World!")       # Line 1 runs first  → Hello, World!
+print("I'm learning Python") # Line 2 runs second → I'm learning Python
+```
+
+### What happens on a syntax error?
+
+```python
+print("This line is correct")
+print("This line is also correct")
+print("This line has a syntax error  # Missing closing quote
+```
+
+If you run this, Python's syntax check fails on line 3. Because the **entire file** must be syntactically correct before any code runs:
+- **Nothing is executed** — not even lines 1 or 2
+- Python displays a `SyntaxError` in the terminal with the line number
+- Fix the error and run again
+
+### Running manually from the terminal
+
+You can run Python files directly without the Run button:
+
+```bash
+# Navigate to the file's folder first
+python hello.py
+```
+
+Or with the full path from anywhere:
+
+```bash
+python /Users/yourname/python-for-ai/hello.py
+```
+
+### Python vs python3
+
+On Mac and Linux you may need to use `python3`:
+
+```bash
+python3 hello.py
+```
+
+This ensures you are using Python 3.x rather than the older Python 2.x. VS Code usually handles this automatically based on your interpreter selection.
+
+<Tip>
+  Think of VS Code as a friendly wrapper around the terminal. Clicking "Run" is exactly the same as typing `python hello.py` yourself — VS Code just saves you the typing.
+</Tip>
+
+## The integrated terminal
+
+The terminal at the bottom of VS Code is the same as your system terminal, just embedded in the editor.
+
+**Opening and closing the terminal:**
+- **Open**: View → Terminal (or press `` Ctrl + ` `` on Windows/Linux, `` Cmd + ` `` on macOS)
+- **Close**: Click the **×** or press the same shortcut again
+- **New terminal**: Click the **+** button or Terminal → New Terminal
+
+**Useful terminal commands:**
+```bash
+python --version          # Check Python version
+cls                       # Clear screen (Windows)
+clear                     # Clear screen (Mac/Linux)
+```
+
+Use the **up arrow** key to recall previous commands.
+
+## Experiment
+
+Try modifying your code and running it again:
+
+```python
+print("Hello, World!")
+print("I'm learning Python for AI")
+print("My name is [Your Name]")
+print("Today is a great day to code!")
+```
+
+Each `print()` statement creates a new line in the output. Try adding as many as you like.
+
+## Save your work
+
+Always save before running:
+- Press `Ctrl + S` (Windows/Linux) or `Cmd + S` (macOS)
+- Or use **File → Save**
+
+VS Code shows a dot next to the filename tab when there are unsaved changes.
+
+## What you have learned
+
+Congratulations — you have:
+- Created your first Python file
+- Written Python code using `print()`
+- Selected the Python interpreter
+- Run a Python program three different ways
+- Understood what happens when Python executes your code
+
+This foundation supports everything else you will learn in Python for AI.
+
+## Practice and exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+    href="https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/First_Python_File_Practice.ipynb"
+  >
+    Practice the print examples discussed in this lesson — open in Google Colab with one click.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+    href="https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/First_Python_File_Exercises.ipynb"
+  >
+    Test your skills with exercises and step-by-step solutions — open in Google Colab.
+  </Card>
+</CardGroup>
+
+<Card
+  title="Course Resources"
+  icon="download"
+  href="/getting-started/course-resources"
+>
+  Download all templates, notebooks, and cheat sheets for this course.
+</Card>

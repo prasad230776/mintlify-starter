@@ -1,0 +1,275 @@
+---
+title: "Setting Up Your SQLite Practice Database"
+sidebarTitle: "DB Setup"
+description: "Install the SQLite VS Code extension, create a database, build the employee schema, and insert 25 sample records ready for SQL practice."
+---
+
+Before you can practice SQL queries, you need a working database with real data. This guide walks you through every step — from installing the VS Code extension to verifying that all 25 employee records are correctly inserted and ready to query.
+
+## Prerequisites
+
+You need **Visual Studio Code** with the following extension installed:
+
+- **SQLite** by Alex Covizzi
+
+The extension lets you:
+- Create and open SQLite database files (`.db`)
+- Execute SQL scripts directly in VS Code
+- Browse tables and their contents
+- Run ad-hoc SQL queries
+
+Install it from the Extensions panel (`Ctrl + Shift + X` or `Cmd + Shift + X`) by searching for **SQLite**.
+
+---
+
+## Step 1 — Create a New Database
+
+<Steps>
+  <Step title="Open the Command Palette">
+    - **Windows / Linux:** `Ctrl + Shift + P`
+    - **macOS:** `Cmd + Shift + P`
+  </Step>
+  <Step title="Search for the SQLite command">
+    Type the following and press Enter:
+
+    ```text
+    SQLite: Open Database
+    ```
+  </Step>
+  <Step title="Create a new database file">
+    Choose **Create New Database** from the dropdown. Name the file:
+
+    ```text
+    employee.db
+    ```
+
+    VS Code creates the file in your current workspace folder. You will see it appear in the Explorer panel.
+  </Step>
+</Steps>
+
+---
+
+## Step 2 — Create the Tables
+
+Open a new SQL file (`.sql`) or use the SQLite query editor, then execute the following statements.
+
+```sql
+CREATE TABLE department (
+    department_id   INTEGER PRIMARY KEY,
+    department_name TEXT NOT NULL
+);
+
+CREATE TABLE employee (
+    employee_id   INTEGER PRIMARY KEY,
+    employee_name TEXT NOT NULL,
+    salary        REAL NOT NULL,
+    city          TEXT NOT NULL,
+    joining_date  TEXT NOT NULL,
+    department_id INTEGER,
+    FOREIGN KEY (department_id)
+        REFERENCES department(department_id)
+);
+```
+
+<Note>
+  Always create the `department` table first. Because the `employee` table has a FOREIGN KEY that references `department`, the parent table must exist before you create the child table.
+</Note>
+
+---
+
+## Step 3 — Populate the Tables
+
+### Insert Department Data
+
+```sql
+INSERT INTO department (department_id, department_name)
+VALUES
+(1, 'Engineering'),
+(2, 'Human Resources'),
+(3, 'Sales'),
+(4, 'Finance'),
+(5, 'Marketing');
+```
+
+### Insert Employee Data
+
+```sql
+INSERT INTO employee (
+    employee_id,
+    employee_name,
+    salary,
+    city,
+    joining_date,
+    department_id
+)
+VALUES
+(101, 'Rahul Sharma',   65000, 'Hyderabad',      '2022-01-15', 1),
+(102, 'Priya Reddy',    72000, 'Bengaluru',      '2021-08-20', 1),
+(103, 'Arjun Kumar',    58000, 'Chennai',        '2023-02-10', 1),
+(104, 'Sneha Patel',    81000, 'Pune',           '2020-11-18', 1),
+(105, 'Vikram Singh',   69000, 'Mumbai',         '2022-06-12', 1),
+
+(106, 'Anitha Rao',     52000, 'Hyderabad',      '2023-04-08', 2),
+(107, 'Meena Iyer',     56000, 'Chennai',        '2022-09-15', 2),
+(108, 'Karthik Nair',   61000, 'Kochi',          '2021-12-01', 2),
+(109, 'Pooja Sharma',   54000, 'Delhi',          '2023-01-28', 2),
+(110, 'Rohit Gupta',    60000, 'Noida',          '2022-05-09', 2),
+
+(111, 'Ajay Verma',     50000, 'Hyderabad',      '2024-01-10', 3),
+(112, 'Neha Kapoor',    64000, 'Mumbai',         '2021-10-21', 3),
+(113, 'Suresh Babu',    68000, 'Vijayawada',     '2022-07-18', 3),
+(114, 'Divya Menon',    55000, 'Bengaluru',      '2023-03-11', 3),
+(115, 'Rakesh Yadav',   73000, 'Lucknow',        '2020-08-14', 3),
+
+(116, 'Harsha Vardhan', 76000, 'Hyderabad',      '2021-06-05', 4),
+(117, 'Deepika Joshi',  59000, 'Pune',           '2023-09-17', 4),
+(118, 'Nikhil Jain',    82000, 'Indore',         '2020-04-22', 4),
+(119, 'Asha Rani',      57000, 'Mysuru',         '2022-12-13', 4),
+(120, 'Manoj Kumar',    61000, 'Nagpur',         '2021-11-30', 4),
+
+(121, 'Keerthi Reddy',  66000, 'Hyderabad',      '2022-10-07', 5),
+(122, 'Amit Mishra',    62000, 'Delhi',          '2023-05-19', 5),
+(123, 'Lakshmi Devi',   71000, 'Chennai',        '2021-07-26', 5),
+(124, 'Gopal Krishna',  53000, 'Visakhapatnam',  '2024-02-12', NULL),
+(125, 'Swathi Rao',     69000, 'Bengaluru',      '2022-08-16', 5);
+```
+
+<Note>
+  Employee **Gopal Krishna** (ID 124) has a `NULL` department intentionally. You will use this record to practice `LEFT JOIN` and `IS NULL` queries in the joins chapter.
+</Note>
+
+---
+
+## Step 4 — Verify the Data
+
+Run these queries to confirm everything was inserted correctly.
+
+### Display all departments
+
+```sql
+SELECT *
+FROM department;
+```
+
+### Display all employees
+
+```sql
+SELECT *
+FROM employee;
+```
+
+### Count total employees
+
+```sql
+SELECT COUNT(*) AS total_employees
+FROM employee;
+```
+
+**Expected output:**
+
+```text
+25
+```
+
+---
+
+## Step 5 — Run Sample Queries
+
+Try these queries to make sure your database is working end-to-end.
+
+### Display all employee names
+
+```sql
+SELECT employee_name
+FROM employee;
+```
+
+### Display employees from Hyderabad
+
+```sql
+SELECT *
+FROM employee
+WHERE city = 'Hyderabad';
+```
+
+### Display employees earning more than ₹70,000
+
+```sql
+SELECT *
+FROM employee
+WHERE salary > 70000;
+```
+
+### Display employees sorted by salary (highest first)
+
+```sql
+SELECT employee_name, salary
+FROM employee
+ORDER BY salary DESC;
+```
+
+### Display employee names with their department names
+
+```sql
+SELECT
+    e.employee_name,
+    d.department_name
+FROM employee e
+INNER JOIN department d
+ON e.department_id = d.department_id;
+```
+
+### Display all employees, including those without a department
+
+```sql
+SELECT
+    e.employee_name,
+    d.department_name
+FROM employee e
+LEFT JOIN department d
+ON e.department_id = d.department_id;
+```
+
+<Tip>
+  If the LEFT JOIN query returns a row with `NULL` in the department column, your data is set up correctly. That is Gopal Krishna — the employee with no department assigned.
+</Tip>
+
+---
+
+## Database Schema
+
+```text
+Department
+----------
+department_id   (PK)
+department_name
+
+         ▲
+         │  department_id (FK)
+         │
+
+Employee
+--------
+employee_id    (PK)
+employee_name
+salary
+city
+joining_date
+department_id  (FK → department.department_id)
+```
+
+---
+
+## Summary
+
+You have successfully:
+
+- Installed the SQLite VS Code extension
+- Created the `employee.db` database file
+- Created the `department` and `employee` tables with constraints
+- Inserted 5 departments and 25 employee records
+- Added one employee with `NULL` department for JOIN practice
+- Verified the data with count and select queries
+- Confirmed sample queries work as expected
+
+Your database is now ready to practice all SQL topics covered in this course — including **SELECT**, **WHERE**, **GROUP BY**, **HAVING**, **JOINs**, **Aggregate Functions**, and **Window Functions**.

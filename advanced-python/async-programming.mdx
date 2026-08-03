@@ -1,0 +1,148 @@
+---
+title: "Async Programming: Concurrency with asyncio"
+sidebarTitle: "Async Programming"
+description: "Master Python's async/await syntax, the event loop, and asyncio.gather to write high-performance concurrent I/O-bound applications."
+---
+
+Modern web applications spend most of their time *waiting* — waiting for a database query to return, an API response to arrive, or a file to load from disk. Traditional synchronous code blocks the entire program during each wait. Asynchronous programming solves this by allowing your program to do other useful work while waiting, dramatically increasing throughput without requiring multiple CPU cores.
+
+---
+
+## Concurrency vs. Parallelism
+
+Before writing async code you need to understand the difference between these two terms:
+
+| Concept | Description | Python tool |
+|---------|-------------|-------------|
+| **Parallelism** (CPU-Bound) | Multiple things happening at the **exact same instant** on different CPU cores — e.g., rendering video, matrix multiplication | `multiprocessing` |
+| **Concurrency** (I/O-Bound) | The *appearance* of doing multiple things simultaneously by switching tasks during idle wait times — e.g., waiting for API responses, database queries, disk reads | `asyncio` + `async/await` |
+
+FastAPI leverages concurrency to handle thousands of requests simultaneously on a single CPU core, because web requests spend most of their time waiting on I/O.
+
+---
+
+## Async and Await Declarations
+
+Python's `asyncio` framework uses two keywords: `async def` and `await`.
+
+### Coroutines
+
+Declaring a function with `async def` creates a **coroutine**. Calling a coroutine does **not** run it — it returns a coroutine object. To actually execute it, you must `await` it:
+
+```python
+import asyncio
+
+async def fetch_data():
+    print("Start fetching data...")
+    # Simulate a network delay (non-blocking sleep)
+    await asyncio.sleep(2)
+    print("Data fetched!")
+    return {"data": 123}
+
+async def main():
+    # We must await the coroutine to run it
+    result = await fetch_data()
+    print(result)
+
+# Runs the event loop and executes the main coroutine
+asyncio.run(main())
+```
+
+<Note>
+  `await` can only appear inside an `async def` function. If you call `asyncio.run()` from inside an already-running event loop (such as a Jupyter notebook), use `await main()` directly instead.
+</Note>
+
+---
+
+## The Event Loop and Task Scheduling
+
+The **event loop** is the engine that powers async programs:
+
+<Steps>
+  <Step title="Run a task">
+    The event loop starts executing a coroutine until it hits an `await` expression.
+  </Step>
+  <Step title="Pause and switch">
+    While the awaited operation (e.g., a network request) is in progress, the loop pauses that coroutine and switches to run another ready coroutine.
+  </Step>
+  <Step title="Resume">
+    Once the I/O operation completes, the event loop resumes the original coroutine from where it paused.
+  </Step>
+</Steps>
+
+### Running Tasks Concurrently with `asyncio.gather()`
+
+`asyncio.gather()` runs multiple coroutines **at the same time** and waits for all of them to finish:
+
+```python
+import asyncio
+import time
+
+async def call_api(service_name: str, delay: int):
+    print(f"Calling {service_name}...")
+    await asyncio.sleep(delay)
+    print(f"{service_name} done!")
+    return f"{service_name} response"
+
+async def main():
+    start_time = time.time()
+
+    # Run three API calls concurrently
+    results = await asyncio.gather(
+        call_api("Auth Service",      2),
+        call_api("Product Catalog",   1),
+        call_api("Payment Gateway",   3)
+    )
+
+    end_time = time.time()
+    print(f"Results: {results}")
+    print(f"Total elapsed time: {end_time - start_time:.2f} seconds")
+    # ~3 seconds instead of 6 (sequential would take 2+1+3=6 s)
+
+asyncio.run(main())
+```
+
+Without `gather()`, the three calls would run one after another for a total of 6 seconds. With `gather()`, they run concurrently and finish in just 3 seconds — the time of the slowest call.
+
+---
+
+## Why FastAPI Uses Async
+
+FastAPI is built on **ASGI** (Asynchronous Server Gateway Interface) and supports native `async def` route handlers. When a client sends a request to an `async def` endpoint that performs a database query or an external API fetch, FastAPI yields control back to the event loop. The event loop can then process other incoming requests in the meantime, resulting in massive throughput gains on I/O-bound workloads — all on a single thread.
+
+<Tip>
+  If your endpoint calls a blocking library (one that is not `async`-aware), wrap it with `asyncio.run_in_executor()` to prevent it from blocking the event loop. Always check whether your database driver and HTTP client support `async/await` natively.
+</Tip>
+
+---
+
+## Common Patterns
+
+<AccordionGroup>
+  <Accordion title="Sequential async (one after another)">
+    ```python
+    async def main():
+        result1 = await fetch_data("users")
+        result2 = await fetch_data("orders")   # waits for result1 first
+    ```
+  </Accordion>
+  <Accordion title="Concurrent async with gather()">
+    ```python
+    async def main():
+        result1, result2 = await asyncio.gather(
+            fetch_data("users"),
+            fetch_data("orders")   # both run at the same time
+        )
+    ```
+  </Accordion>
+  <Accordion title="Creating independent tasks">
+    ```python
+    async def main():
+        task1 = asyncio.create_task(fetch_data("users"))
+        task2 = asyncio.create_task(fetch_data("orders"))
+        # Both tasks are now scheduled; await them later
+        result1 = await task1
+        result2 = await task2
+    ```
+  </Accordion>
+</AccordionGroup>

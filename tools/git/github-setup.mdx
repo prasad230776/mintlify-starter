@@ -1,0 +1,169 @@
+---
+title: "GitHub Setup: Create Your Account and Authenticate"
+sidebarTitle: "GitHub Setup"
+description: "Sign up for GitHub, configure Git with your identity, and choose between GitHub CLI, HTTPS tokens, or SSH keys for secure authentication."
+---
+
+GitHub is completely free and takes about five minutes to set up. Once your account is ready, you'll have a place to back up every project you build, share your work with potential employers, and download thousands of open-source AI tools and examples.
+
+## Step 1: Sign up
+
+1. Go to [github.com](https://github.com) and click **Sign up**
+2. Fill in your details:
+   - **Username** — Pick something professional. Employers and collaborators will see this.
+   - **Email** — Use an address you check regularly.
+   - **Password** — Make it strong.
+3. Complete any verification steps GitHub shows you
+
+## Step 2: Verify your email
+
+GitHub sends a verification email immediately after you sign up. Open it and click the confirmation link before doing anything else.
+
+## Step 3: Set up your profile
+
+A complete profile makes a strong impression when you share your work:
+
+1. Click your profile picture in the top right, then select **Your profile**
+2. Click **Edit profile**
+3. Add your **Name** (your real name), a **Profile picture**, and a short **Bio** like _"Learning Python for AI development"_
+
+## Step 4: Configure Git locally
+
+Tell Git who you are so your commits are labelled correctly. Run these commands once in your terminal — you'll never need to repeat this step:
+
+```bash
+# Open VS Code terminal with Ctrl+` (backtick), then run:
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
+```
+
+Use the same email address you used when signing up for GitHub.
+
+## Step 5: Choose your authentication method
+
+When Git needs to talk to GitHub (to push or pull code), it has to verify who you are. Choose one of the three methods below:
+
+<Note>
+  **Recommended for beginners:** Use GitHub CLI. It's the most modern option, handles everything automatically, and takes the least effort to set up.
+</Note>
+
+<Tabs>
+  <Tab title="GitHub CLI (Recommended)">
+    GitHub CLI (`gh`) is GitHub's official command-line tool. It handles authentication automatically and works with all Git operations.
+
+    **1. Install GitHub CLI:**
+    - **Windows** — Download from [cli.github.com](https://cli.github.com)
+    - **macOS** — Run `brew install gh`
+    - **Linux** — See the [installation guide](https://github.com/cli/cli#installation)
+
+    **2. Authenticate:**
+    ```bash
+    gh auth login
+    ```
+
+    **3. Follow the interactive prompts:**
+    - Choose **GitHub.com**
+    - Choose **SSH** (recommended) or **HTTPS**
+    - Select **Login with a web browser** and follow the steps
+
+    That's it — Git will automatically use your `gh` credentials from now on.
+  </Tab>
+
+  <Tab title="HTTPS with Token">
+    Personal Access Tokens are the traditional HTTPS authentication method.
+
+    **1. Generate a token on GitHub:**
+    1. Go to **Settings** → **Developer settings** → **Personal access tokens** → **Tokens (classic)**
+    2. Click **Generate new token (classic)**
+    3. Give the token a descriptive name like `My Laptop`
+    4. Under **Scopes**, check `repo` (full repository control)
+    5. Set an expiration date, or choose **No expiration** for convenience
+    6. Click **Generate token**
+    7. **Copy the token immediately** — GitHub will never show it again
+
+    <Warning>
+      Save your token somewhere safe such as a password manager. If you lose it, you'll need to generate a new one.
+    </Warning>
+
+    **2. Use your token when pushing:**
+    ```bash
+    git push
+
+    # Git will prompt you for:
+    Username: your-github-username
+    Password: paste-your-token-here  # NOT your GitHub password!
+    ```
+  </Tab>
+
+  <Tab title="SSH Keys">
+    SSH keys are the most secure method — once set up, you never type a password again.
+
+    **1. Generate an SSH key:**
+    ```bash
+    ssh-keygen -t ed25519 -C "your_email@example.com"
+    # Press Enter for all prompts to accept the defaults
+    ```
+
+    **2. Start the SSH agent and add your key:**
+
+    <Tabs>
+      <Tab title="macOS / Linux">
+        ```bash
+        eval "$(ssh-agent -s)"
+        ssh-add ~/.ssh/id_ed25519
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```bash
+        # Run this in Git Bash (not Command Prompt):
+        eval "$(ssh-agent -s)"
+        ssh-add ~/.ssh/id_ed25519
+        ```
+      </Tab>
+    </Tabs>
+
+    **3. Copy your public key:**
+    ```bash
+    # macOS
+    pbcopy < ~/.ssh/id_ed25519.pub
+
+    # Windows (Git Bash)
+    cat ~/.ssh/id_ed25519.pub | clip
+
+    # Linux — copy the output manually
+    cat ~/.ssh/id_ed25519.pub
+    ```
+
+    **4. Add the key to GitHub:**
+    1. Go to [github.com/settings/keys](https://github.com/settings/keys)
+    2. Click **New SSH key**
+    3. Give it a title like `My Laptop`, paste your key, and click **Add SSH key**
+
+    **5. Test the connection:**
+    ```bash
+    ssh -T git@github.com
+    # Expected response: "Hi username! You've successfully authenticated..."
+    ```
+
+    When cloning repositories, use the SSH URL format:
+    ```bash
+    # SSH format (use this when SSH keys are set up)
+    git clone git@github.com:username/repo.git
+
+    # HTTPS format (use this otherwise)
+    git clone https://github.com/username/repo.git
+    ```
+  </Tab>
+</Tabs>
+
+## What's next?
+
+With your account and authentication ready, learn how to download existing projects and publish your own code to GitHub.
+
+<Card
+  title="Clone and Create"
+  icon="code-fork"
+  href="/tools/git/clone-create"
+>
+  Start working with repositories — clone AI projects and push your own code
+</Card>

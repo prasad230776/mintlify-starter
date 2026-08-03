@@ -1,0 +1,150 @@
+---
+title: "Python Exception Handling: try, except & Custom Errors"
+sidebarTitle: Exception Handling
+description: "Handle runtime errors gracefully with try-except-else-finally blocks, raise built-in exceptions, and define custom domain-specific exception classes."
+---
+
+Every program eventually encounters unexpected conditions — a missing file, invalid user input, or a network timeout. Python handles runtime errors using **exception handling**, which lets you catch errors, respond to them gracefully, and keep your application running instead of crashing. Good exception handling is a mark of production-quality code.
+
+---
+
+## try, except, else, and finally
+
+### The Basic try-except
+
+Wrap the code that might fail in a `try` block, and use `except` to catch specific error types and run recovery logic:
+
+```python
+try:
+    number = int("not-a-number")
+except ValueError:
+    print("Please enter a valid integer")
+```
+
+### Multiple Error Types
+
+You can catch different errors and handle them differently, which is useful when a single code block can fail in multiple ways:
+
+```python
+try:
+    with open('number.txt', 'r') as f:
+        text = f.read()
+    number = int(text)
+    result = 100 / number
+except FileNotFoundError:
+    print("Could not find the file")
+except ValueError:
+    print("File does not contain a valid number")
+except ZeroDivisionError:
+    print("Cannot divide by zero")
+```
+
+### else and finally
+
+- **`else`** — Runs only if **no** exceptions were raised in the `try` block.
+- **`finally`** — **Always** runs, regardless of whether an exception occurred or was handled. Use it for clean-up tasks like closing files or database connections.
+
+```python
+try:
+    file = open('data.txt', 'r')
+    data = file.read()
+except FileNotFoundError:
+    print("File not found")
+else:
+    print("File loaded successfully")
+finally:
+    if 'file' in locals() and not file.closed:
+        file.close()
+    print("Cleanup complete")
+```
+
+<Steps>
+  <Step title="try block runs">
+    Python attempts to open and read the file.
+  </Step>
+  <Step title="except block runs (if an error occurs)">
+    If the file doesn't exist, `FileNotFoundError` is caught and the message is printed.
+  </Step>
+  <Step title="else block runs (if no error occurred)">
+    If the file was read successfully, the success message is printed.
+  </Step>
+  <Step title="finally block always runs">
+    The file is closed and "Cleanup complete" is printed regardless of the outcome.
+  </Step>
+</Steps>
+
+---
+
+## Raising Exceptions
+
+Use the `raise` keyword to manually trigger a built-in or custom exception when a business logic rule is violated:
+
+```python
+def check_age(age: int):
+    if age < 0:
+        raise ValueError("Age cannot be negative!")
+    if age < 18:
+        raise ValueError("Must be at least 18 years old")
+```
+
+<Note>
+You can `raise` any built-in exception (`ValueError`, `TypeError`, `RuntimeError`, etc.) or a custom exception class. Always include a descriptive message so the caller understands what went wrong.
+</Note>
+
+---
+
+## Custom Exception Classes
+
+For larger applications, Python's built-in exceptions may not be descriptive enough. You can define domain-specific exceptions by inheriting from Python's base `Exception` class.
+
+By convention, name your custom exceptions with the `Error` suffix:
+
+```python
+# 1. Inherit from the base Exception class
+class InsufficientBalanceError(Exception):
+    """Raised when a withdrawal amount exceeds the account balance."""
+    def __init__(self, balance: float, amount: float):
+        self.balance = balance
+        self.amount = amount
+        super().__init__(f"Attempted to withdraw ${amount} but only have ${balance}")
+
+
+# 2. Raise the custom exception in business logic
+class BankAccount:
+    def __init__(self, balance: float):
+        self.balance = balance
+
+    def withdraw(self, amount: float):
+        if amount > self.balance:
+            raise InsufficientBalanceError(self.balance, amount)
+        self.balance -= amount
+        print(f"Successfully withdrew ${amount}")
+
+
+# 3. Catch the custom exception
+account = BankAccount(100)
+try:
+    account.withdraw(150)
+except InsufficientBalanceError as error:
+    print(f"Transaction Failed: {error}")
+    print(f"Shortage Amount: ${error.amount - error.balance}")
+```
+
+<AccordionGroup>
+  <Accordion title="Why define custom exceptions?">
+    Custom exceptions give you:
+    - **Descriptive error types** that clearly communicate domain-specific problems.
+    - **Extra attributes** (like `balance` and `amount` above) that callers can inspect.
+    - **Granular error handling** — callers can catch your specific exception without catching everything.
+    - **Better logging and debugging** — stack traces show your meaningful exception name, not just a generic `ValueError`.
+  </Accordion>
+  <Accordion title="Naming conventions">
+    - Always suffix custom exceptions with `Error` (e.g., `InsufficientBalanceError`, `InvalidEmailError`).
+    - Inherit from `Exception` (not `BaseException`) unless you have a specific reason to do otherwise.
+    - Provide a docstring explaining when the exception is raised.
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+Build a hierarchy of custom exceptions for large applications. For example, define a base `AppError` class, then inherit domain-specific errors from it. This lets callers catch all application errors with a single `except AppError` clause if needed.
+</Tip>

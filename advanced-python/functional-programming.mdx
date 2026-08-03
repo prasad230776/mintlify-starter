@@ -1,0 +1,216 @@
+---
+title: "Functional Programming with map, filter, reduce"
+sidebarTitle: "Functional Programming"
+description: "Apply declarative programming techniques using higher-order functions, map, filter, and reduce to write cleaner data transformation pipelines."
+---
+
+Python supports multiple programming paradigms, and **Functional Programming (FP)** is one of the most powerful. In functional programming, code is structured around passing functions as arguments, returning functions as results, and avoiding shared mutable state. The result is code that expresses *what* you want to accomplish rather than *how* to do it step by step.
+
+---
+
+## Key Aspects of Functional Programming
+
+### 1. The Declarative Approach
+
+**Imperative programming** focuses on *how* to solve a problem — you manually manage state, initialize variables, and control every loop. **Declarative programming** focuses on *what* you want — you express the transformation logic without spelling out control flow.
+
+<Tabs>
+  <Tab title="Imperative (How)">
+    ```python
+    # We manually manage state, initialize a list, and loop
+    numbers = [1, 2, 3, 4]
+    doubled = []
+    for num in numbers:
+        doubled.append(num * 2)
+    print(doubled)  # [2, 4, 6, 8]
+    ```
+  </Tab>
+  <Tab title="Declarative (What)">
+    ```python
+    # We declare the transformation without managing loops or state
+    numbers = [1, 2, 3, 4]
+    doubled = list(map(lambda x: x * 2, numbers))
+    print(doubled)  # [2, 4, 6, 8]
+    ```
+  </Tab>
+</Tabs>
+
+### 2. Higher-Order Functions
+
+A **higher-order function** either takes one or more functions as arguments, returns a function, or both. This lets you write generic, reusable logic that is customized by the functions you pass in.
+
+<AccordionGroup>
+  <Accordion title="Passing a Function as Argument">
+    ```python
+    def process_numbers(numbers, operation):
+        result = []
+        for num in numbers:
+            result.append(operation(num))
+        return result
+
+    def square(x):
+        return x * x
+
+    def cube(x):
+        return x ** 3
+
+    nums = [1, 2, 3, 4, 5]
+
+    print(process_numbers(nums, square))            # [1, 4, 9, 16, 25]
+    print(process_numbers(nums, cube))              # [1, 8, 27, 64, 125]
+    print(process_numbers(nums, lambda x: x + 10)) # [11, 12, 13, 14, 15]
+    ```
+
+    `process_numbers()` doesn't know what operation to perform — it simply calls whatever function is passed to it.
+  </Accordion>
+  <Accordion title="Returning a Function (Closure)">
+    ```python
+    def multiplier(factor):
+        def multiply(number):
+            return number * factor
+        return multiply
+
+    double = multiplier(2)
+    triple = multiplier(3)
+
+    print(double(10))  # 20
+    print(triple(10))  # 30
+    ```
+
+    `multiplier()` returns another function, making it a higher-order function.
+  </Accordion>
+  <Accordion title="Real-World: Strategy Pattern">
+    ```python
+    def process_salary(salary, policy):
+        return policy(salary)
+
+    def tax(salary):
+        return salary * 0.9
+
+    def bonus(salary):
+        return salary * 1.2
+
+    salary = 50000
+
+    print(process_salary(salary, tax))    # 45000.0
+    print(process_salary(salary, bonus))  # 60000.0
+    ```
+
+    `process_salary()` stays generic while different policies (`tax`, `bonus`) are plugged in dynamically — this is the **Strategy Pattern**.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Built-In Higher-Order Functions
+
+### `map()` — Transform Every Element
+
+`map()` applies a function to every item in an iterable and returns an iterator of the results.
+
+```python
+numbers = [1, 2, 3, 4]
+squared = map(lambda x: x * x, numbers)
+print(list(squared))  # [1, 4, 9, 16]
+```
+
+When your mapping logic is complex, define a separate named function and pass its reference:
+
+```python
+def get_grade(marks):
+    if marks >= 90:
+        return "A"
+    elif marks >= 75:
+        return "B"
+    elif marks >= 50:
+        return "C"
+    else:
+        return "F"
+
+student_marks = [88, 45, 92, 67]
+student_grades = list(map(get_grade, student_marks))
+print(student_grades)  # ['B', 'F', 'A', 'C']
+```
+
+### `filter()` — Keep Matching Elements
+
+`filter()` keeps only the elements for which the provided function returns `True`.
+
+```python
+numbers = [1, 2, 3, 4, 5, 6]
+even_numbers = filter(lambda x: x % 2 == 0, numbers)
+print(list(even_numbers))  # [2, 4, 6]
+```
+
+### `reduce()` — Collapse to a Single Value
+
+`reduce()` must be imported from `functools`. It applies a function cumulatively, collapsing a sequence into one result.
+
+```python
+from functools import reduce
+
+numbers = [1, 2, 3, 4]
+# Calculated as: ((1 * 2) * 3) * 4 = 24
+product = reduce(lambda x, y: x * y, numbers)
+print(product)  # 24
+```
+
+---
+
+## Combined Example: Sum of Squares of Even Numbers
+
+A classic FP pipeline combines all three functions. Given a list, compute the **sum of the squares of the even numbers**.
+
+<Steps>
+  <Step title="Filter even numbers">
+    Keep only values where `x % 2 == 0` → `[2, 4, 6]`
+  </Step>
+  <Step title="Square each number">
+    Apply `x ** 2` to each → `[4, 16, 36]`
+  </Step>
+  <Step title="Sum the results">
+    Reduce with `x + y` → `56`
+  </Step>
+</Steps>
+
+```python
+from functools import reduce
+
+numbers = [1, 2, 3, 4, 5, 6]
+
+# 1. Filter even numbers -> [2, 4, 6]
+evens = filter(lambda x: x % 2 == 0, numbers)
+
+# 2. Square the numbers -> [4, 16, 36]
+squares = map(lambda x: x ** 2, evens)
+
+# 3. Sum the squares -> 4 + 16 + 36 = 56
+total_sum = reduce(lambda x, y: x + y, squares)
+
+print(total_sum)  # 56
+```
+
+You can also chain everything into a single statement:
+
+```python
+total_sum = reduce(lambda x, y: x + y, map(lambda x: x**2, filter(lambda x: x % 2 == 0, numbers)))
+print(total_sum)  # 56
+```
+
+---
+
+## The Pythonic Equivalent
+
+While nested higher-order functions work, Python's built-in `sum()` combined with a generator expression is often cleaner and more readable:
+
+```python
+numbers = [1, 2, 3, 4, 5, 6]
+
+# Extremely clean, declarative, and readable
+total_sum = sum(x**2 for x in numbers if x % 2 == 0)
+print(total_sum)  # 56
+```
+
+<Tip>
+  Prefer `sum()` and comprehensions for straightforward mathematical operations on collections. Use `map`/`filter`/`reduce` when you are working with functional pipelines, composing callbacks, or integrating with APIs that expect callable arguments.
+</Tip>

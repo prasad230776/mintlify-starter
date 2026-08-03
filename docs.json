@@ -1,72 +1,192 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Python for AI",
+  "theme": "palm",
   "colors": {
     "primary": "#16A34A",
     "light": "#07C983",
     "dark": "#15803D"
   },
   "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "SGR Academy",
+      "href": "https://sgrinfo.tech"
     }
   },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Course Overview",
+        "groups": [
+          {
+            "group": "Welcome",
+            "pages": [
+              "index",
+              "introduction/welcome",
+              "introduction/is-this-for-you",
+              "introduction/why-python",
+              "introduction/ai-assistants",
+              "route-map"
+            ]
+          },
+          {
+            "group": "Setup",
+            "pages": [
+              "getting-started/index",
+              "getting-started/what-is-python",
+              "getting-started/installing-python",
+              "getting-started/installing-python-windows",
+              "getting-started/installing-python-macos",
+              "getting-started/installing-python-linux",
+              "getting-started/vscode-introduction",
+              "getting-started/vscode-setup",
+              "getting-started/vscode-workspace",
+              "getting-started/first-python-file",
+              "getting-started/ipynb-notebooks",
+              "getting-started/ruff",
+              "getting-started/virtual-environments",
+              "getting-started/packages-and-pip",
+              "getting-started/interactive-python",
+              "getting-started/course-resources"
+            ]
+          },
+          {
+            "group": "uv",
+            "pages": [
+              "uv/index",
+              "uv/uv-intro",
+              "uv/virtual-env",
+              "uv/complete-setup"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Python",
+        "groups": [
+          {
+            "group": "Basics",
+            "pages": [
+              "basic-python/python-basics",
+              "basic-python/data-structures",
+              "basic-python/packing-unpacking",
+              "basic-python/functions",
+              "basic-python/modules-packages",
+              "basic-python/oop-classes",
+              "basic-python/exception-handling"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced-python/internals",
+              "advanced-python/comprehensions",
+              "advanced-python/functions",
+              "advanced-python/functional-programming",
+              "advanced-python/advanced-oop",
+              "advanced-python/context-mgmt",
+              "advanced-python/working-with-data",
+              "advanced-python/dotenv",
+              "advanced-python/async-programming",
+              "advanced-python/di",
+              "advanced-python/type-hints",
+              "advanced-python/data-class"
+            ]
+          },
+          {
+            "group": "Pydantic",
+            "pages": [
+              "pydantic/introduction",
+              "pydantic/type-hints",
+              "pydantic/your-first-model",
+              "pydantic/validation-and-fields",
+              "pydantic/nested-models",
+              "pydantic/pydantic-settings"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Projects & Tools",
+        "groups": [
+          {
+            "group": "Developer Tools",
+            "pages": [
+              "tools/index",
+              "tools/git/index",
+              "tools/git/version-control",
+              "tools/git/github-setup",
+              "tools/git/clone-create",
+              "tools/git/vscode-git",
+              "tools/environment/index",
+              "tools/environment/variables",
+              "tools/environment/dotenv"
+            ]
+          },
+          {
+            "group": "Project Structure",
+            "pages": [
+              "practical-python/index",
+              "practical-python/project-structure",
+              "practical-python/python-paths",
+              "practical-python/organizing-code",
+              "practical-python/project-handling"
+            ]
+          },
+          {
+            "group": "Weather Project",
+            "pages": [
+              "weather-project/index",
+              "weather-project/uv-intro",
+              "weather-project/virtual-env",
+              "weather-project/complete-setup",
+              "weather-project/weather-data-analysis-project"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Data & SQL",
+        "groups": [
+          {
+            "group": "SQL",
+            "pages": [
+              "sql/intro",
+              "sql/sqlite-ddl-dml",
+              "sql/sqlite-dbsetup",
+              "sql/dql",
+              "sql/joins",
+              "sql/adv-sql"
+            ]
+          },
+          {
+            "group": "Data Analysis",
+            "pages": [
+              "data-analysis/numpy",
+              "data-analysis/pandas",
+              "data-analysis/matplotlib",
+              "data-analysis/seaborn",
+              "data-analysis/visualization-guide"
+            ]
+          }
+        ]
+      }
     ]
   },
   "footer": {
+    "copyright": "© Python for AI — Free to Use!",
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/prasad230776"
     }
+  },
+  "feedback": {
+    "thumbsRating": true,
+    "suggestEdit": true
   }
 }

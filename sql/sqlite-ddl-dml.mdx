@@ -1,0 +1,350 @@
+---
+title: "SQLite, DDL, and DML Commands Explained"
+sidebarTitle: "DDL & DML"
+description: "Explore SQLite's features and data types, then learn to create, modify, and populate tables using DDL and DML SQL commands."
+---
+
+Before you can query data, you need to know how to set up the database structure and populate it with records. This chapter introduces SQLite as your working database engine, explains the four main SQL command categories, and walks you through every statement you need to define tables and manipulate data.
+
+## Why SQLite?
+
+SQLite is a lightweight, file-based relational database engine that runs entirely within your application — no separate server process required. It is one of the most widely deployed database engines in the world, found inside mobile apps, web browsers, and desktop software.
+
+Key features:
+- **Serverless** — no installation or configuration needed
+- **Zero-configuration** — one file is the entire database
+- **Cross-platform** — runs on Windows, macOS, and Linux
+- **Fully compliant SQL** — supports most standard SQL features
+- **Free and open-source**
+
+<Note>
+  SQLite is ideal for learning SQL, prototyping applications, and development environments. For high-concurrency production systems, consider PostgreSQL or MySQL.
+</Note>
+
+### SQLite Data Types
+
+SQLite uses a flexible type system called *type affinity*. The five storage classes are:
+
+| Type    | Description       | Example   |
+|---------|-------------------|-----------|
+| INTEGER | Whole numbers     | 10        |
+| REAL    | Decimal numbers   | 99.5      |
+| TEXT    | String values     | "Rahul"   |
+| BLOB    | Binary data       | Images    |
+| NULL    | Missing value     | NULL      |
+
+## SQL Command Categories
+
+SQL commands are grouped into four categories based on what they do.
+
+<Tabs>
+  <Tab title="DDL — Define Structure">
+    **Data Definition Language (DDL)** commands define or modify the structure of database objects like tables.
+
+    | Command | Purpose |
+    |---------|---------|
+    | `CREATE` | Create a new table or database object |
+    | `ALTER`  | Modify an existing table |
+    | `DROP`   | Permanently delete a table |
+  </Tab>
+  <Tab title="DML — Manipulate Data">
+    **Data Manipulation Language (DML)** commands add, update, or remove records inside tables.
+
+    | Command  | Purpose |
+    |----------|---------|
+    | `INSERT` | Add new rows |
+    | `UPDATE` | Modify existing rows |
+    | `DELETE` | Remove rows |
+  </Tab>
+  <Tab title="DQL — Query Data">
+    **Data Query Language (DQL)** contains the `SELECT` statement used to retrieve data. This is covered in detail in the next chapter.
+  </Tab>
+  <Tab title="TCL — Manage Transactions">
+    **Transaction Control Language (TCL)** manages the boundaries of database transactions.
+
+    | Command    | Purpose |
+    |------------|---------|
+    | `BEGIN`    | Start a transaction |
+    | `COMMIT`   | Save all changes permanently |
+    | `ROLLBACK` | Undo changes since the last commit |
+  </Tab>
+</Tabs>
+
+---
+
+## CREATE TABLE
+
+The `CREATE TABLE` statement defines a new table, its columns, and any constraints.
+
+### Syntax
+
+```sql
+CREATE TABLE table_name (
+    column_name data_type [constraint],
+    ...
+);
+```
+
+### Creating the Department Table
+
+```sql
+CREATE TABLE department (
+    department_id   INTEGER PRIMARY KEY,
+    department_name TEXT NOT NULL
+);
+```
+
+### Creating the Employee Table
+
+```sql
+CREATE TABLE employee (
+    employee_id   INTEGER PRIMARY KEY,
+    employee_name TEXT NOT NULL,
+    salary        REAL NOT NULL,
+    city          TEXT,
+    joining_date  TEXT,
+    department_id INTEGER,
+    FOREIGN KEY (department_id)
+        REFERENCES department(department_id)
+);
+```
+
+### Key Constraints Explained
+
+<AccordionGroup>
+  <Accordion title="PRIMARY KEY">
+    Marks a column as the unique identifier for each row. SQLite automatically creates an index on this column. Values must be unique and cannot be NULL.
+  </Accordion>
+  <Accordion title="NOT NULL">
+    Prevents a column from storing NULL. If you try to insert a row without providing this value, SQLite raises an error.
+  </Accordion>
+  <Accordion title="FOREIGN KEY">
+    Creates a referential link between two tables. The value in `department_id` (Employee table) must match an existing `department_id` in the Department table — or be NULL.
+  </Accordion>
+</AccordionGroup>
+
+### Practice
+
+Create a `student` table with `student_id`, `student_name`, and `email`.
+
+<AccordionGroup>
+  <Accordion title="Solution">
+    ```sql
+    CREATE TABLE student (
+        student_id   INTEGER PRIMARY KEY,
+        student_name TEXT NOT NULL,
+        email        TEXT
+    );
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## ALTER TABLE
+
+You use `ALTER TABLE` to modify an existing table — adding new columns or renaming existing ones — without losing any data.
+
+### Add a Column
+
+```sql
+ALTER TABLE employee
+ADD COLUMN email TEXT;
+```
+
+### Rename a Column
+
+```sql
+ALTER TABLE employee
+RENAME COLUMN joining_date TO start_date;
+```
+
+<Note>
+  SQLite has limited ALTER TABLE support compared to other databases. It supports `ADD COLUMN` and `RENAME COLUMN`, but not `DROP COLUMN` in older SQLite versions.
+</Note>
+
+### Practice
+
+Add a `phone` column to the `employee` table.
+
+<AccordionGroup>
+  <Accordion title="Solution">
+    ```sql
+    ALTER TABLE employee
+    ADD COLUMN phone TEXT;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## DROP TABLE
+
+`DROP TABLE` permanently deletes an entire table and all the data it contains.
+
+```sql
+DROP TABLE employee;
+```
+
+<Warning>
+  There is no undo for `DROP TABLE`. Once you execute it, both the table structure and all its data are permanently lost. Always double-check before running this command.
+</Warning>
+
+### Practice
+
+Delete the `student` table.
+
+<AccordionGroup>
+  <Accordion title="Solution">
+    ```sql
+    DROP TABLE student;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## INSERT Statement
+
+The `INSERT INTO` statement adds new rows to a table.
+
+### Insert a Single Row (all columns in order)
+
+```sql
+INSERT INTO department
+VALUES (1, 'Engineering');
+```
+
+### Insert Multiple Rows
+
+```sql
+INSERT INTO department
+VALUES
+(2, 'HR'),
+(3, 'Sales');
+```
+
+### Insert by Specifying Column Names
+
+When you only want to provide values for specific columns, list them explicitly. Unspecified columns receive their default value (usually NULL).
+
+```sql
+INSERT INTO employee
+(employee_id, employee_name, salary)
+VALUES
+(101, 'Rahul', 65000);
+```
+
+<Tip>
+  Always specify column names in your INSERT statements. It makes queries easier to read and protects you if columns are ever reordered.
+</Tip>
+
+### Practice
+
+Insert an employee named **Anitha** with salary **55000**.
+
+<AccordionGroup>
+  <Accordion title="Solution">
+    ```sql
+    INSERT INTO employee
+    (employee_id, employee_name, salary)
+    VALUES
+    (102, 'Anitha', 55000);
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## UPDATE Statement
+
+The `UPDATE` statement modifies the values of existing rows.
+
+### Syntax
+
+```sql
+UPDATE table_name
+SET column_name = new_value
+WHERE condition;
+```
+
+### Example — Update a Salary
+
+```sql
+UPDATE employee
+SET salary = 70000
+WHERE employee_id = 101;
+```
+
+<Warning>
+  Always include a `WHERE` clause in your UPDATE statement. Without it, **every row** in the table will be updated.
+</Warning>
+
+### Update Multiple Columns at Once
+
+```sql
+UPDATE employee
+SET salary = 70000,
+    city   = 'Pune'
+WHERE employee_id = 101;
+```
+
+### Practice
+
+Increase Rahul's salary to ₹75,000.
+
+<AccordionGroup>
+  <Accordion title="Solution">
+    ```sql
+    UPDATE employee
+    SET salary = 75000
+    WHERE employee_name = 'Rahul';
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## DELETE Statement
+
+The `DELETE FROM` statement removes one or more rows from a table.
+
+```sql
+DELETE FROM employee
+WHERE employee_id = 101;
+```
+
+<Warning>
+  Without a `WHERE` clause, `DELETE` removes **all rows** from the table — the table structure remains, but it becomes empty.
+</Warning>
+
+### Practice
+
+Delete the employee named Sneha.
+
+<AccordionGroup>
+  <Accordion title="Solution">
+    ```sql
+    DELETE FROM employee
+    WHERE employee_name = 'Sneha';
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Summary
+
+In this chapter you learned:
+
+- What SQLite is and when to use it
+- SQLite's five data types
+- The four SQL command categories: DDL, DML, DQL, and TCL
+- `CREATE TABLE` with PRIMARY KEY, NOT NULL, and FOREIGN KEY constraints
+- `ALTER TABLE` to add and rename columns
+- `DROP TABLE` to remove a table permanently
+- `INSERT` to add single or multiple rows
+- `UPDATE` to modify existing rows (always use `WHERE`)
+- `DELETE` to remove rows (always use `WHERE`)
+
+The next chapter focuses entirely on **DQL (SELECT)**, where you will learn to retrieve, filter, sort, group, and analyze data stored in your tables.

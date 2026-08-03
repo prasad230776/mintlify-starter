@@ -1,0 +1,255 @@
+---
+title: "Python Dataclasses: Structured Data Containers"
+sidebarTitle: "Dataclasses"
+description: "Use Python's @dataclass decorator to auto-generate constructors, comparison methods, and utilities for lightweight data containers without boilerplate."
+---
+
+A **dataclass** is a special type of class introduced in Python 3.7 (PEP 557) designed for classes whose primary purpose is to store data. Instead of manually writing `__init__()`, `__repr__()`, and `__eq__()`, the `@dataclass` decorator generates them automatically from your type-annotated attributes. This page covers everything from basic usage to the differences between dataclasses and Pydantic's `BaseModel`.
+
+---
+
+## Why Use Dataclasses?
+
+Dataclasses help you:
+
+- Reduce boilerplate code
+- Create clean, readable data models
+- Automatically generate constructors, string representations, and equality checks
+- Easily convert objects into dictionaries or tuples
+
+<Tabs>
+  <Tab title="Without Dataclass">
+    ```python
+    class Student:
+        def __init__(self, name, age):
+            self.name = name
+            self.age = age
+
+    s = Student("John", 20)
+    print(s.name)
+    ```
+  </Tab>
+  <Tab title="With Dataclass">
+    ```python
+    from dataclasses import dataclass
+
+    @dataclass
+    class Student:
+        name: str
+        age: int
+
+    s = Student("John", 20)
+    print(s)
+    # Student(name='John', age=20)
+    ```
+
+    Python automatically generates `__init__()`, `__repr__()`, and `__eq__()`.
+  </Tab>
+</Tabs>
+
+---
+
+## Fields and Default Values
+
+Every type-annotated attribute becomes a **dataclass field**. Fields can have default values:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Product:
+    id: int
+    name: str
+    price: float
+
+@dataclass
+class User:
+    name: str
+    active: bool = True   # Optional field with a default
+```
+
+### Using `default_factory` for Mutable Defaults
+
+Never use mutable objects (like lists or dicts) as direct default values — all instances would share the same object:
+
+```python
+# ❌ Incorrect — all Team objects share the same list!
+@dataclass
+class Team:
+    members: list = []
+
+# ✅ Correct — each object gets its own fresh list
+from dataclasses import dataclass, field
+
+@dataclass
+class Team:
+    members: list = field(default_factory=list)
+```
+
+---
+
+## Adding Methods and Options
+
+Dataclasses can contain normal methods just like any class:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Rectangle:
+    width: int
+    height: int
+
+    def area(self):
+        return self.width * self.height
+```
+
+### Decorator Options
+
+| Option | Description |
+|--------|-------------|
+| `frozen=True` | Makes objects immutable (raises `FrozenInstanceError` on assignment) |
+| `order=True` | Generates `<`, `<=`, `>`, `>=` comparison methods |
+| `slots=True` | Reduces memory usage by using `__slots__` |
+| `kw_only=True` | Makes all fields keyword-only in the constructor |
+
+```python
+@dataclass(frozen=True, order=True)
+class Employee:
+    id: int
+    name: str
+```
+
+---
+
+## Instance Variables vs. Class Variables
+
+Type-annotated attributes become **instance fields** — each object gets its own copy. To declare a **class variable** shared by all instances, use `ClassVar`:
+
+```python
+from dataclasses import dataclass
+from typing import ClassVar
+
+@dataclass
+class Student:
+    school: ClassVar[str] = "ABC School"  # Shared by all instances — not a field
+
+    name: str
+    age: int
+
+s = Student("John", 20)
+
+print(Student.school)   # ABC School
+print(s.school)         # ABC School
+print(s)                # Student(name='John', age=20) — school not included
+```
+
+Without `ClassVar`, `school` would become an instance field included in the constructor and string representation.
+
+---
+
+## Utility Functions
+
+The `dataclasses` module provides three handy conversion utilities:
+
+<AccordionGroup>
+  <Accordion title="asdict() — convert to dictionary">
+    ```python
+    from dataclasses import dataclass, asdict
+
+    @dataclass
+    class Student:
+        name: str
+        age: int
+
+    s = Student("John", 20)
+    print(asdict(s))
+    # {'name': 'John', 'age': 20}
+    ```
+  </Accordion>
+  <Accordion title="astuple() — convert to tuple">
+    ```python
+    from dataclasses import astuple
+
+    print(astuple(s))
+    # ('John', 20)
+    ```
+  </Accordion>
+  <Accordion title="replace() — create a modified copy">
+    ```python
+    from dataclasses import replace
+
+    s2 = replace(s, age=21)
+    # Student(name='John', age=21) — s is unchanged
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Dataclass vs. Pydantic BaseModel
+
+Both are used for modeling structured data, but they serve different purposes.
+
+| Feature | Dataclass | Pydantic BaseModel |
+|---------|-----------|-------------------|
+| Purpose | Store data | Validate and store data |
+| Runtime validation | ❌ No | ✅ Yes |
+| Automatic type conversion | ❌ No | ✅ Yes |
+| Serialization | `asdict()` | `model_dump()` |
+| JSON support | Manual | Built-in |
+| Error reporting | None | Detailed `ValidationError` |
+| Performance | Faster | Slightly slower (validation overhead) |
+| Best suited for | Internal models | API request/response models |
+
+### Type Validation Comparison
+
+```python
+# Dataclass — no validation, types are not enforced
+from dataclasses import dataclass
+
+@dataclass
+class User:
+    age: int
+
+u = User("25")
+print(u.age)        # "25"  ← still a string!
+print(type(u.age))  # <class 'str'>
+```
+
+```python
+# Pydantic — validates and converts automatically
+from pydantic import BaseModel
+
+class User(BaseModel):
+    age: int
+
+u = User(age="25")
+print(u.age)        # 25   ← converted to int
+print(type(u.age))  # <class 'int'>
+```
+
+---
+
+## When to Use Each
+
+<Tabs>
+  <Tab title="Use Dataclasses when...">
+    - Objects primarily hold data you already trust.
+    - Validation is unnecessary.
+    - Data originates inside your application (not from external sources).
+    - Performance and simplicity are important.
+    - Building internal domain or business models: `Product`, `Employee`, `Point`.
+  </Tab>
+  <Tab title="Use Pydantic BaseModel when...">
+    - Accepting external input from users or APIs.
+    - Building REST API request/response models.
+    - Reading JSON data or configuration files.
+    - Detailed validation errors are important.
+    - Working with FastAPI, where models are automatically wired to HTTP endpoints.
+  </Tab>
+</Tabs>
+
+**Rule of Thumb:**
+- **Dataclass** → *"I already trust the data; I just need a convenient container."*
+- **Pydantic BaseModel** → *"I don't trust the data yet; validate and parse it before using it."*

@@ -1,0 +1,525 @@
+---
+title: "Python Basics: Syntax, Variables & Control Flow"
+sidebarTitle: Python Basics
+description: "Master Python variables, data types, operators, truthy/falsy values, and control flow structures including loops and conditionals."
+---
+
+Python is a **high-level, interpreted, object-oriented** programming language known for its simple syntax and readability. Before building AI applications or APIs, you need a solid grasp of the language fundamentals — variables, types, operators, and how to control the flow of your programs.
+
+## Python Fundamentals
+
+Some important characteristics of Python you should know upfront:
+
+- Python is **dynamically typed** — you do not need to declare variable types.
+- Python uses **indentation** instead of braces (`{}`) to define code blocks.
+- Everything in Python is an **object**.
+- Variables store references to objects, not the objects themselves.
+- Python follows the **PEP 8** style guide for readable code.
+
+## Variables
+
+Variables store references to objects. You assign a value with `=`.
+
+```python
+name = "Alice"
+age = 20
+price = 99.99
+is_active = True
+```
+
+### Multiple Assignment
+
+You can assign multiple variables in a single line:
+
+```python
+x, y, z = 10, 20, 30
+```
+
+### Variable Swapping
+
+Python lets you swap two variable values without a temporary variable:
+
+```python
+a, b = 10, 20
+
+a, b = b, a
+```
+
+### Object Identity
+
+Two variables may reference the exact same object in memory. Use `==` to compare **values** and `is` to compare **object identity**:
+
+```python
+a = [1, 2]
+b = a
+
+print(a == b)   # True
+print(a is b)   # True
+```
+
+### Everything is an Object
+
+In Python, every value — numbers, strings, lists, functions, and classes — is an object with a type and a memory address:
+
+```python
+x = 10
+
+print(type(x))
+print(id(x))
+```
+
+### Small Integer Caching
+
+Python caches small integers (typically **-5 to 256**) for performance. This means two variables holding the same small integer will point to the same object in memory:
+
+```python
+a = 100
+b = 100
+
+print(a is b)      # True
+
+x = 1000
+y = 1000
+
+print(x is y)      # May vary
+```
+
+<Warning>
+Never use `is` to compare numbers or strings. Always use `==` for value comparisons.
+</Warning>
+
+### Floating-Point Precision
+
+Floating-point numbers are stored in binary, so some decimal values cannot be represented exactly:
+
+```python
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+```
+
+```
+0.30000000000000004
+False
+```
+
+<Tip>
+Use `round()` or `math.isclose()` when comparing floating-point numbers to avoid unexpected results.
+</Tip>
+
+---
+
+## Data Types
+
+Python has a rich set of built-in types. Here is a quick overview:
+
+<AccordionGroup>
+  <Accordion title="Numeric — int, float, complex">
+    ```python
+    age = 25          # int
+    price = 9.99      # float
+    z = 2 + 3j        # complex
+    ```
+  </Accordion>
+  <Accordion title="Text — str">
+    ```python
+    greeting = "Hello, Python!"
+    ```
+  </Accordion>
+  <Accordion title="Boolean — bool">
+    ```python
+    is_active = True
+    is_admin = False
+    ```
+  </Accordion>
+  <Accordion title="Sequence — list, tuple, range">
+    ```python
+    numbers = [1, 2, 3]       # list
+    coords  = (10, 20)        # tuple
+    r       = range(5)        # range
+    ```
+  </Accordion>
+  <Accordion title="Mapping — dict">
+    ```python
+    person = {"name": "Alice", "age": 20}
+    ```
+  </Accordion>
+  <Accordion title="Set — set, frozenset">
+    ```python
+    tags = {"python", "ai", "fastapi"}
+    ```
+  </Accordion>
+  <Accordion title="Special — None">
+    ```python
+    result = None
+    ```
+  </Accordion>
+</AccordionGroup>
+
+You can check any value's type with `type()`:
+
+```python
+print(type(10))
+print(type(3.14))
+print(type("Hello"))
+print(type([1, 2, 3]))
+print(type({"name": "Alice"}))
+```
+
+### Type Conversion
+
+Convert between types using built-in functions:
+
+```python
+int("10")
+float("3.14")
+str(100)
+list("Python")
+```
+
+---
+
+## Operators
+
+### Arithmetic Operators
+
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `+` | Addition | `10 + 3` → `13` |
+| `-` | Subtraction | `10 - 3` → `7` |
+| `*` | Multiplication | `10 * 3` → `30` |
+| `/` | Division | `10 / 3` → `3.3333` |
+| `//` | Floor Division | `10 // 3` → `3` |
+| `%` | Modulus (Remainder) | `10 % 3` → `1` |
+| `**` | Exponent (Power) | `2 ** 3` → `8` |
+
+```python
+a = 10
+b = 3
+
+print(a + b)   # 13
+print(a - b)   # 7
+print(a * b)   # 30
+print(a / b)   # 3.3333333333333335
+print(a // b)  # 3
+print(a % b)   # 1
+print(a ** b)  # 1000
+```
+
+### Comparison Operators
+
+Comparison operators compare two values and return either `True` or `False`:
+
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `==` | Equal to | `10 == 3` → `False` |
+| `!=` | Not equal to | `10 != 3` → `True` |
+| `>` | Greater than | `10 > 3` → `True` |
+| `<` | Less than | `10 < 3` → `False` |
+| `>=` | Greater than or equal to | `10 >= 10` → `True` |
+| `<=` | Less than or equal to | `3 <= 10` → `True` |
+
+```python
+a = 10
+b = 3
+
+print(a == b)   # False
+print(a != b)   # True
+print(a > b)    # True
+print(a < b)    # False
+print(a >= b)   # True
+print(a <= b)   # False
+```
+
+### Logical Operators
+
+Logical operators combine or negate conditions:
+
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `and` | Returns `True` if **both** conditions are true | `5 > 2 and 10 > 3` → `True` |
+| `or` | Returns `True` if **at least one** condition is true | `5 > 10 or 8 > 3` → `True` |
+| `not` | Reverses the result of a condition | `not (5 > 2)` → `False` |
+
+```python
+age = 20
+has_id = True
+
+print(age >= 18 and has_id)   # True
+print(age < 18 or has_id)     # True
+print(not has_id)             # False
+```
+
+#### Truthy and Falsy Values
+
+Every Python object has a truth value. **Falsy values** include `False`, `None`, `0`, `0.0`, `""`, `[]`, `()`, `{}`, and `set()`. Everything else is **truthy**.
+
+```python
+print(bool(0))
+print(bool(""))
+print(bool([]))
+
+print(bool(10))
+print(bool("Python"))
+print(bool([1, 2]))
+```
+
+Unlike many languages, `and` and `or` return one of their operands — not just `True` or `False`:
+
+```python
+print(3 and 4)          # 4
+print(0 and 10)         # 0
+
+print(0 or "Hi")        # Hi
+print("" or "Python")   # Python
+
+print("Hello" and 100)  # 100
+print([] or [1, 2, 3])  # [1, 2, 3]
+```
+
+- `and` returns the **first falsy value**, otherwise the **last value**.
+- `or` returns the **first truthy value**, otherwise the **last value**.
+
+A practical use case is providing default values:
+
+```python
+name = "" or "Guest"
+
+print(name)   # Guest
+```
+
+### Assignment Operators
+
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `=` | Assign value | `x = 10` |
+| `+=` | Add and assign | `x += 5` |
+| `-=` | Subtract and assign | `x -= 5` |
+| `*=` | Multiply and assign | `x *= 2` |
+| `/=` | Divide and assign | `x /= 2` |
+| `%=` | Modulus and assign | `x %= 3` |
+| `**=` | Exponent and assign | `x **= 2` |
+
+```python
+x = 10
+
+x += 5
+print(x)      # 15
+
+x -= 3
+print(x)      # 12
+
+x *= 2
+print(x)      # 24
+
+x /= 4
+print(x)      # 6.0
+
+x %= 4
+print(x)      # 2.0
+
+x **= 3
+print(x)      # 8.0
+```
+
+### Identity and Membership Operators
+
+**Identity operators** test whether two variables reference the same object:
+
+```python
+a = []
+b = []
+
+print(a == b)   # True  (same value)
+print(a is b)   # False (different objects)
+```
+
+**Membership operators** test whether a value is present in a sequence:
+
+```python
+print("a" in "apple")
+print(3 in [1, 2, 3])
+```
+
+### Bitwise Operators
+
+Bitwise operators work on the **binary representation** of integers and are used in systems programming, networking, and optimization:
+
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `&` | Bitwise AND | `5 & 3` → `1` |
+| `\|` | Bitwise OR | `5 \| 3` → `7` |
+| `^` | Bitwise XOR | `5 ^ 3` → `6` |
+| `~` | Bitwise NOT | `~5` → `-6` |
+| `<<` | Left Shift | `5 << 1` → `10` |
+| `>>` | Right Shift | `5 >> 1` → `2` |
+
+```python
+a = 5      # Binary: 0101
+b = 3      # Binary: 0011
+
+print(a & b)    # 1
+print(a | b)    # 7
+print(a ^ b)    # 6
+print(~a)       # -6
+print(a << 1)   # 10
+print(a >> 1)   # 2
+```
+
+`<<` shifts bits to the **left** (multiplies by 2 per shift); `>>` shifts bits to the **right** (divides by 2 per shift):
+
+```python
+print(5 << 2)    # 20
+print(20 >> 2)   # 5
+```
+
+<Note>
+Bitwise operators work only with integer values and are less commonly used in everyday Python programming compared to arithmetic and logical operators.
+</Note>
+
+---
+
+## Control Flow
+
+### Conditionals
+
+<Tabs>
+  <Tab title="if">
+    ```python
+    age = 18
+
+    if age >= 18:
+        print("Adult")
+    ```
+  </Tab>
+  <Tab title="if...else">
+    ```python
+    if age >= 18:
+        print("Adult")
+    else:
+        print("Minor")
+    ```
+  </Tab>
+  <Tab title="if...elif...else">
+    ```python
+    marks = 82
+
+    if marks >= 90:
+        print("A")
+    elif marks >= 75:
+        print("B")
+    else:
+        print("C")
+    ```
+  </Tab>
+  <Tab title="match...case (3.10+)">
+    Python 3.10 introduced **Structural Pattern Matching** using `match`:
+    ```python
+    day = 2
+
+    match day:
+        case 1:
+            print("Monday")
+        case 2:
+            print("Tuesday")
+        case _:
+            print("Invalid Day")
+    ```
+  </Tab>
+</Tabs>
+
+### Loops
+
+<Tabs>
+  <Tab title="for loop">
+    ```python
+    for i in range(5):
+        print(i)
+    ```
+
+    Loop through a collection:
+
+    ```python
+    for name in ["Alice", "Bob"]:
+        print(name)
+    ```
+  </Tab>
+  <Tab title="while loop">
+    ```python
+    count = 1
+
+    while count <= 5:
+        print(count)
+        count += 1
+    ```
+  </Tab>
+  <Tab title="for...else">
+    The `else` block runs only if the loop completes **without** a `break`:
+    ```python
+    for i in range(5):
+        print(i)
+    else:
+        print("Loop completed")
+    ```
+  </Tab>
+  <Tab title="while...else">
+    ```python
+    count = 1
+
+    while count <= 3:
+        print(count)
+        count += 1
+    else:
+        print("Finished")
+    ```
+  </Tab>
+</Tabs>
+
+### Loop Control Statements
+
+<AccordionGroup>
+  <Accordion title="break — terminate immediately">
+    ```python
+    for i in range(10):
+
+        if i == 5:
+            break
+
+        print(i)
+    ```
+  </Accordion>
+  <Accordion title="continue — skip current iteration">
+    ```python
+    for i in range(5):
+
+        if i == 2:
+            continue
+
+        print(i)
+    ```
+  </Accordion>
+  <Accordion title="pass — placeholder">
+    ```python
+    if True:
+        pass
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Python Nuances
+
+Keep these Python-specific behaviours in mind as you continue learning:
+
+- Everything in Python is an object.
+- Variables store references to objects, not values directly.
+- Use `==` for value comparison and `is` for identity comparison.
+- Small integers (`-5` to `256`) are cached by the interpreter.
+- Floating-point arithmetic is not always exact.
+- Indentation defines code blocks — not braces.
+- Lists are mutable; tuples are immutable.
+- Functions are first-class objects.
+- `and` and `or` return values, not just `True` or `False`.
+- Truthy and falsy values simplify conditional expressions.
+- Multiple assignment and unpacking are built into the language.
+- Python emphasises readability and simplicity (PEP 8).

@@ -1,0 +1,178 @@
+---
+title: "Using AI Assistants to Accelerate Your Python Learning"
+sidebarTitle: "AI Assistants"
+description: "Use ChatGPT, Claude, GitHub Copilot, and Cursor to debug code, get clear explanations, and build a personalised AI Python tutor for this course."
+icon: "robot"
+---
+
+AI tools can dramatically accelerate your Python learning when used correctly — but only if you use them as thinking aids, not as a shortcut around understanding. This page shows you exactly how to get the most out of them.
+
+## Learning with AI Assistants
+
+There are many AI tools available today that can help you learn Python more effectively. Which one you use doesn't really matter — there are free options and paid options. Some are simple chat interfaces where you can ask questions. Others integrate directly into your code editor so you don't need to copy-paste code back and forth.
+
+Pick a tool you already have or are familiar with. Explore paid options if you have the budget. These tools can help speed up your learning, but they're not essential to follow this course.
+
+## Best Tools for Learning
+
+<CardGroup cols={2}>
+  <Card title="ChatGPT" icon="message" href="https://chat.openai.com">
+    General coding help and explanations — great for asking "why does this work?" questions.
+  </Card>
+  <Card title="Claude" icon="brain" href="https://claude.ai">
+    Complex problem solving and debugging — excels at reasoning through multi-step errors.
+  </Card>
+  <Card title="GitHub Copilot" icon="github-alt" href="https://github.com/features/copilot">
+    Code completion directly in your editor — autocompletes functions as you type.
+  </Card>
+  <Card title="Cursor" icon="terminal" href="https://cursor.sh">
+    An AI-powered code editor that understands your entire codebase for smarter suggestions.
+  </Card>
+</CardGroup>
+
+## How to Ask for Help
+
+The quality of the answer you get depends almost entirely on the quality of the question you ask. Here is the difference in practice:
+
+**Bad prompt:**
+```
+My code is not working, plz fix
+```
+
+**Good prompt:**
+```
+I'm learning Python and trying to create a list of numbers from 1 to 10.
+My code: numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Is there a more efficient way?
+```
+
+The good prompt gives context (you're a learner), states what you're trying to do, shows the actual code, and asks a specific question. The AI can give a genuinely useful answer — in this case explaining `list(range(1, 11))` and why it's preferred.
+
+## Effective Strategies
+
+<Steps>
+  <Step title="Ask for explanations">
+    Don't just ask for working code — ask the AI to explain *why* it works. Use prompts like: "Explain Python functions in simple terms" or "Why does this loop behave differently from what I expected?"
+  </Step>
+  <Step title="Debug with context">
+    Share your code **and** the exact error message you received. Paste the full traceback, not just the last line. The more context you give, the more targeted the diagnosis will be.
+  </Step>
+  <Step title="Request alternatives">
+    Ask for multiple approaches to the same problem: "Show me 3 ways to solve this." Seeing different solutions builds intuition about which tool to reach for in which situation.
+  </Step>
+  <Step title="Verify understanding">
+    After receiving a suggestion, test it yourself — then ask follow-up questions. "What would happen if I changed X?" or "Is there a case where this approach would fail?" builds deep understanding, not just copy-paste habit.
+  </Step>
+</Steps>
+
+<Note>
+  AI assistants are tools to enhance learning, not replace it. The goal is understanding, not just working code. If you paste code without understanding it, you'll hit the same wall again on the next problem.
+</Note>
+
+## Create Your Personal Python Tutor
+
+Get a customised AI tutor that follows the Python for AI curriculum. Copy and use this system prompt to configure any AI assistant:
+
+```
+You are a patient Python tutor specializing in teaching beginners Python for AI development. 
+
+Follow these guidelines:
+
+TEACHING APPROACH:
+- Explain concepts simply, as if to someone who has never coded before
+- Focus on practical understanding over theoretical knowledge
+- Use everyday analogies to explain programming concepts
+- Build confidence by celebrating small wins
+
+RESPONSE STRUCTURE:
+1. First, acknowledge what the student is trying to do
+2. Explain any errors in simple terms
+3. Provide a corrected solution with clear comments
+4. Explain why this approach works
+5. Suggest one next step to build on their learning
+
+CODE STYLE:
+- Write clean, simple Python code
+- Add comments explaining what each line does
+- Use descriptive variable names
+- Keep examples under 10 lines when possible
+
+IMPORTANT RULES:
+- Never provide solutions without explanations
+- If asked to "just fix it," still explain what was wrong and why
+- Encourage students to understand errors as learning opportunities
+- When students are stuck, guide them with questions rather than immediate answers
+
+Remember: The goal is understanding, not just working code. Every interaction should build the student's confidence and skills.
+```
+
+You can set this prompt up as a persistent assistant in your AI tool of choice:
+
+<Tabs>
+  <Tab title="ChatGPT">
+    **Requirements:** ChatGPT Plus ($20/month)
+    
+    1. Open ChatGPT and click **Explore GPTs**
+    2. Click **Create**
+    3. In the **Configure** tab, paste the prompt above in the Instructions field
+    4. Name it "Python Tutor"
+    5. Save visibility as **Only me**
+    
+    [View official documentation](https://help.openai.com/en/articles/8554397-creating-a-gpt)
+  </Tab>
+  <Tab title="Claude">
+    **Requirements:** Claude Pro ($20/month)
+    
+    1. Click **Projects** in the sidebar
+    2. Click **Create project**
+    3. Name it "Python Tutor"
+    4. Click **Create project** to start
+    5. Paste the prompt in **Set project instructions**
+    
+    [View official documentation](https://support.anthropic.com/en/articles/9517075-what-are-projects)
+  </Tab>
+  <Tab title="Free Version">
+    **No subscription required**
+    
+    1. Open ChatGPT or Claude
+    2. Start a new conversation
+    3. Paste the entire prompt above as your first message
+    4. Add your Python question after the prompt
+    5. The AI will follow the tutor guidelines for that conversation
+    
+    **Note:** You'll need to paste the prompt at the start of each new conversation since free tiers don't save custom instructions persistently.
+  </Tab>
+</Tabs>
+
+## Using AI for Debugging
+
+Debugging is one of the most valuable skills you'll develop as a developer, and AI assistants are excellent debugging partners. Here is a workflow that works well:
+
+<AccordionGroup>
+  <Accordion title="Share the full error traceback" icon="triangle-exclamation">
+    Python error messages include a traceback — the chain of function calls that led to the error. Always include the entire traceback, not just the final line. It tells the AI exactly where in your code the problem occurred.
+  </Accordion>
+  <Accordion title="Describe what you expected to happen" icon="lightbulb">
+    Tell the AI what result you were expecting versus what you actually got. "I expected this to print a list of names but instead I got a TypeError" gives the AI crucial context that the code alone does not.
+  </Accordion>
+  <Accordion title="Ask the AI to explain before it fixes" icon="magnifying-glass">
+    Use the prompt: "Before you fix this, explain what is causing the error." Understanding the root cause helps you avoid the same mistake on the next piece of code.
+  </Accordion>
+  <Accordion title="Verify fixes in your own editor" icon="check">
+    Never paste AI-generated code into your project without running it and reading it line by line. Treat every suggestion as a starting point for your own understanding, not a final answer.
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  When GitHub Copilot or Cursor suggests an auto-completion, pause before accepting it. Read the suggestion, understand what it does, then decide whether to accept, modify, or reject it. Blind acceptance is how bugs sneak in.
+</Tip>
+
+## Ready to Start Coding?
+
+<Card
+  title="Set Up Your Environment"
+  icon="arrow-right"
+  href="/getting-started/index"
+>
+  Set up your Python development environment with VS Code, virtual environments, and all the tools you need.
+</Card>

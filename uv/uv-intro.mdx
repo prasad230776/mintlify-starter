@@ -1,0 +1,172 @@
+---
+title: "Why uv? Speed, Simplicity, and Modern Features"
+sidebarTitle: "Why uv?"
+description: "See how uv outpaces pip by 10–30×, learn why it's faster, and decide whether it's the right fit for your Python projects."
+---
+
+The best way to appreciate `uv` is to watch it in action next to the traditional `pip` workflow. Once you see the speed difference firsthand, the case for switching becomes obvious.
+
+## See the difference
+
+Install the same package with each tool and compare:
+
+### With pip (traditional)
+
+```bash
+pip install pandas
+# ⏱️ Takes 15-30 seconds
+```
+
+### With uv (modern)
+
+```bash
+uv pip install pandas
+# ⚡ Takes 1-2 seconds
+```
+
+That is 10–30× faster — and it gets even better when you look at full project setup.
+
+## Real-world comparison
+
+Setting up a new project from scratch shows the true gap between the two approaches.
+
+<Tabs>
+  <Tab title="Traditional way">
+    ```bash
+    # Create virtual environment
+    python -m venv .venv
+
+    # Activate it (different per OS!)
+    # Windows: .venv\Scripts\activate
+    # Mac/Linux: source .venv/bin/activate
+
+    # Install packages
+    pip install requests pandas numpy
+
+    # Save dependencies
+    pip freeze > requirements.txt
+    ```
+
+    **Time**: ~45 seconds  
+    **Commands**: 4+ (varies by OS)
+  </Tab>
+
+  <Tab title="With uv">
+    ```bash
+    # Everything in one command
+    uv init
+    uv add requests pandas numpy
+    ```
+
+    **Time**: ~3 seconds  
+    **Commands**: 2
+  </Tab>
+</Tabs>
+
+## Why is uv so fast?
+
+`uv` is not just a thin wrapper around pip — it is a ground-up rewrite built for performance:
+
+1. **Written in Rust** — a compiled language, not interpreted Python
+2. **Smart caching** — reuses already-downloaded package files intelligently
+3. **Parallel downloads** — fetches multiple packages at the same time
+4. **Better algorithms** — optimised dependency resolution engine
+
+## More than just speed
+
+Speed is the headline, but `uv` also simplifies your entire Python toolchain.
+
+### One tool, not five
+
+<CardGroup cols={2}>
+  <Card title="Traditional Python stack" icon="layer-group" href="#">
+    `pip` · `venv` · `pip-compile` · `pyenv` · `pipx` — five separate tools to learn and maintain.
+  </Card>
+  <Card title="With uv" icon="bolt" href="#">
+    A single `uv` command handles packages, virtual environments, lock files, Python versions, and global tools.
+  </Card>
+</CardGroup>
+
+### It just works
+
+No more asking yourself:
+
+- "Did I activate my venv?"
+- "Which Python am I using?"
+- "Why is this package conflicting?"
+
+`uv` handles all of that automatically.
+
+### Modern features built in
+
+- **Lock files** — guarantee exact, reproducible installs across every machine
+- **Workspace support** — manage multiple related projects together
+- **Script running** — built-in task runner via `uv run`
+- **Python management** — install and switch Python versions without pyenv
+
+## Installing uv
+
+Install `uv` with a single command for any operating system. After installation, restart your terminal so the `uv` command is available on your path.
+
+<Tabs>
+  <Tab title="Mac / Linux">
+    ```bash
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    ```
+  </Tab>
+
+  <Tab title="Windows">
+    ```powershell
+    powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+    ```
+  </Tab>
+</Tabs>
+
+## Quick command reference
+
+Here are the essential `uv` commands you will use on every project:
+
+```bash
+# Create a new project
+uv init my-project
+
+# Add packages
+uv add requests pandas
+
+# Install all dependencies from an existing project
+uv sync
+
+# Run a Python script
+uv run python script.py
+```
+
+## Should you switch?
+
+**Switch now if you want:**
+
+- Faster development cycles
+- Simpler, cross-platform commands
+- Less environment confusion
+- Modern tooling that matches industry practice
+
+**You might wait if:**
+
+- Your team is already standardised on pip
+- You are working with a complex legacy setup
+- You are brand new to Python (learn the basics first, then come back)
+
+<Note>
+  `uv` is backwards compatible — it can read `requirements.txt` and work with existing projects without any migration required.
+</Note>
+
+## What's next?
+
+Let's put `uv` to work by creating a real project and seeing how virtual environments and packages are managed the modern way.
+
+<Card
+  title="Virtual Envs with uv"
+  icon="code"
+  href="/uv/virtual-env"
+>
+  Create your first uv project with automatic virtual environments and lock files.
+</Card>

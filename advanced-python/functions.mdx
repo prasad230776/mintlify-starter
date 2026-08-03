@@ -1,0 +1,213 @@
+---
+title: "Advanced Functions: Lambdas, Closures, Decorators"
+sidebarTitle: "Functions"
+description: "Treat functions as first-class objects, write concise lambdas, capture state with closures, and extend behavior non-intrusively with decorators."
+---
+
+Python supports multi-paradigm programming, and one of its most powerful features is treating functions as **first-class objects**. Just like integers or strings, a function is an object in memory with a type, identity, and value. You can assign functions to variables, store them in data structures, pass them as arguments, and return them from other functions. This section builds on that foundation to cover lambdas, variable-length arguments, closures, and decorators.
+
+---
+
+## Functions as First-Class Objects
+
+Because functions are objects, they support every operation you can perform on any Python object:
+
+```python
+def greet(name):
+    return f"Hello, {name}!"
+
+# 1. Assign to another variable
+say_hello = greet
+print(say_hello("Aarav"))  # Hello, Aarav!
+
+# 2. Store in a list and loop through them
+def shout(name):
+    return f"HELLO, {name}!"
+
+actions = [greet, shout]
+for action in actions:
+    print(action("Amit"))  # Prints "Hello, Amit!" then "HELLO, Amit!"
+
+# 3. Pass as an argument (Higher-Order Function)
+def run_action(name, action_func):
+    return action_func(name)
+
+print(run_action("Dev", greet))  # Hello, Dev!
+
+# 4. Access attributes and memory identity
+print(greet.__name__)  # "greet"
+print(id(greet))       # Memory address integer
+```
+
+---
+
+## Lambda Functions
+
+A **lambda** is a small, anonymous function defined with the `lambda` keyword. It accepts any number of arguments but is restricted to a **single expression**.
+
+```python
+lambda arguments: expression
+```
+
+```python
+# Standard function
+def add(x, y):
+    return x + y
+
+# Lambda equivalent
+add_lambda = lambda x, y: x + y
+print(add_lambda(3, 7))  # 10
+```
+
+### Real-World Inline Example
+
+Lambdas shine as quick arguments to higher-order functions:
+
+```python
+prices = [100, 250, 500]
+prices_with_gst = list(map(lambda price: price * 1.18, prices))
+print(prices_with_gst)  # [118.0, 295.0, 590.0]
+```
+
+```python
+points = [(1, 2), (3, 1), (5, 0)]
+# Sort points based on the Y-coordinate (index 1 of tuple)
+sorted_points = sorted(points, key=lambda p: p[1])
+print(sorted_points)  # [(5, 0), (3, 1), (1, 2)]
+```
+
+### Multi-line Expressions vs. Named Functions
+
+You can wrap a lambda body in parentheses `()` to span multiple lines, but this is only suitable for nested conditional expressions — not for multiple statements.
+
+```python
+classify_score = lambda score: (
+    "Excellent" if score >= 90 else
+    "Good"      if score >= 75 else
+    "Pass"      if score >= 50 else
+    "Fail"
+)
+
+print(classify_score(82))  # "Good"
+print(classify_score(45))  # "Fail"
+```
+
+<Warning>
+  Writing complex nested conditionals inside a lambda is **bad practice** — it hurts readability and makes debugging harder. If your logic spans multiple statements or involves loops and assignments, always use a named `def` function.
+
+  ```python
+  def process_user_data(user):
+      name = user.get("name", "Guest")
+      cleaned_name = name.strip().title()
+      print(f"Processing database record for: {cleaned_name}")
+      return cleaned_name
+
+  user_record = {"name": "  aarav sharma  "}
+  print(process_user_data(user_record))
+  ```
+</Warning>
+
+---
+
+## Variable-Length Arguments
+
+When you need a function that accepts an unknown number of inputs, Python provides two special parameter prefixes:
+
+| Syntax | Collects | Into |
+|--------|----------|------|
+| `*args` | Extra positional arguments | A **tuple** |
+| `**kwargs` | Extra keyword arguments | A **dictionary** |
+
+```python
+def print_everything(*args, **kwargs):
+    print("Positional args:", args)
+    print("Keyword args:", kwargs)
+
+print_everything(1, 2, 3, name="Alice", age=25)
+# Output:
+# Positional args: (1, 2, 3)
+# Keyword args: {'name': 'Alice', 'age': 25}
+```
+
+---
+
+## Closures
+
+A **closure** is a nested function that retains access to variables from its enclosing function's scope even after the outer function has finished executing.
+
+Three conditions must be met:
+1. There is a nested function.
+2. The nested function references a variable from the outer scope.
+3. The outer function returns the nested function.
+
+```python
+def make_multiplier(factor):
+    def multiplier(number):
+        # Accesses 'factor' from outer scope
+        return number * factor
+    return multiplier
+
+# Create specialized multiplier functions
+double = make_multiplier(2)
+triple = make_multiplier(3)
+
+print(double(10))  # 20
+print(triple(10))  # 30
+```
+
+Each call to `make_multiplier()` produces a new closure that **remembers** its own `factor` value independently.
+
+---
+
+## Decorators
+
+A **decorator** is a higher-order function that takes a function, wraps it with additional behavior, and returns a new function. You apply it with the `@` symbol, which is syntactic sugar for `func = decorator(func)`.
+
+### Writing a Basic Decorator
+
+```python
+# 1. Define the decorator
+def my_decorator(func):
+    def wrapper():
+        print("Something is happening before the function is called.")
+        func()  # Execute the original function
+        print("Something is happening after the function is called.")
+    return wrapper
+
+# 2. Apply it using the @ symbol
+@my_decorator
+def say_hello():
+    print("Hello!")
+
+say_hello()
+# Output:
+# Something is happening before the function is called.
+# Hello!
+# Something is happening after the function is called.
+```
+
+### Decorating Functions with Arguments
+
+Use `*args` and `**kwargs` inside the wrapper to forward any arguments transparently:
+
+```python
+def log_arguments(func):
+    def wrapper(*args, **kwargs):
+        print(f"Calling {func.__name__} with args: {args}, kwargs: {kwargs}")
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} returned: {result}")
+        return result
+    return wrapper
+
+@log_arguments
+def add_numbers(a, b):
+    return a + b
+
+add_numbers(10, 20)
+# Calling add_numbers with args: (10, 20), kwargs: {}
+# add_numbers returned: 30
+```
+
+<Tip>
+  In production code, wrap your inner `wrapper` function with `@functools.wraps(func)` to preserve the original function's `__name__`, `__doc__`, and other metadata. Without it, decorated functions lose their identity.
+</Tip>

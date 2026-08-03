@@ -1,0 +1,127 @@
+---
+title: "Organizing Python Code Into Reusable Functions and Files"
+sidebarTitle: "Organizing Code"
+description: "Split your scripts into helper functions in separate files, import them into your main analysis script, and learn why modular code is easier to maintain and test."
+---
+
+As your Python scripts grow, keeping everything in one file makes them increasingly hard to read, maintain, and reuse. The solution is the same one professional developers use: split your code into focused functions, group related functions into helper files, and import them where you need them.
+
+This approach pays dividends immediately. Your main script becomes shorter and easier to understand, your helper functions can be reused in multiple projects, and individual functions are far easier to test in isolation.
+
+## Creating helper functions
+
+Let's build helper functions for the sales analysis project. In your `sales-analysis` folder, create a new file called `helpers.py`:
+
+```python
+# helpers.py
+
+def calculate_total(quantity, price):
+    """Calculate the total revenue for a single line item."""
+    return quantity * price
+
+def format_currency(amount):
+    """Format a number as a US dollar currency string."""
+    return f"${amount:,.2f}"
+```
+
+<Tip>
+  The `:.2f` format specifier rounds a floating-point number to exactly two decimal places — perfect for displaying money. The `,` adds thousands separators, so `1234567.89` becomes `$1,234,567.89`.
+</Tip>
+
+These two functions follow the single responsibility principle: each does exactly one thing, does it well, and has a clear docstring explaining what it does.
+
+## Using your functions
+
+Now update `analyzer.py` to import and use these helpers:
+
+```python
+# analyzer.py
+import pandas as pd
+from helpers import calculate_total, format_currency
+
+# Read the sales data
+df = pd.read_csv('data/sales.csv')
+
+# Calculate the total revenue for each row
+totals = []
+for index, row in df.iterrows():
+    total = calculate_total(row['quantity'], row['price'])
+    totals.append(total)
+
+# Add the totals as a new column
+df['total'] = totals
+
+# Display results with nicely formatted totals
+print("Sales Data:")
+for index, row in df.iterrows():
+    formatted_total = format_currency(row['total'])
+    print(f"  {row['product']}: {formatted_total}")
+
+# Calculate and display the grand total
+grand_total = df['total'].sum()
+print(f"\nGrand Total: {format_currency(grand_total)}")
+```
+
+## How imports work between files
+
+When you write `from helpers import calculate_total`, Python follows these steps:
+
+1. Looks for a file named `helpers.py` in the same folder as `analyzer.py`
+2. Runs that file to load its contents
+3. Makes the imported names available in your current script
+
+This is why your project structure matters: both files need to be in the same folder for this simple import to work without any path manipulation.
+
+<Note>
+  For this import style to work, `helpers.py` and `analyzer.py` must be in the same directory — in this case, both in `sales-analysis/`. See the Python Paths page for how to import from different directories.
+</Note>
+
+## Why this structure matters
+
+Compare two versions of the same analysis:
+
+**Without helpers (hard to read):**
+```python
+# analyzer.py — everything crammed together
+df['total'] = df['quantity'] * df['price']
+grand_total = df['total'].sum()
+print(f"Grand Total: ${grand_total:,.2f}")
+# More calculation logic...
+# More formatting logic...
+# 150 lines of mixed concerns...
+```
+
+**With helpers (clean and clear):**
+```python
+# analyzer.py — reads like a story
+from helpers import calculate_total, format_currency
+
+df['total'] = df.apply(lambda row: calculate_total(row['quantity'], row['price']), axis=1)
+print(f"Grand Total: {format_currency(df['total'].sum())}")
+```
+
+The second version is shorter, immediately understandable, and reusable — you can import `format_currency` in any other project without copying and pasting the logic.
+
+## What you've accomplished
+
+Step back and look at what you've built in this section. You started with a single Python file and now have:
+
+- An organized project structure with dedicated folders for code, data, and output
+- A clear understanding of how Python resolves file paths and finds modules
+- A real dataset stored in a proper location
+- Reusable helper functions separated into their own file
+- A clean main script that reads real data and produces formatted results
+
+This is exactly how professional Python projects are structured. You're working the way real developers work.
+
+## What's next?
+
+Now that you understand how to organize local Python projects, let's put all of these skills together to build an end-to-end weather data analysis project that fetches live data from an API, processes it with pandas, and visualizes it with matplotlib.
+
+<Card
+  title="Weather Data Analysis Project"
+  icon="chart-line"
+  href="/weather-project/weather-data-analysis-project"
+>
+  Build a complete data pipeline using a live weather API, pandas, and matplotlib
+</Card>

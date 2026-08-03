@@ -1,0 +1,241 @@
+---
+title: "Clone Repos and Create Your First GitHub Project"
+sidebarTitle: "Clone & Create"
+description: "Learn to clone existing GitHub repositories and publish your own Python projects, including the critical .gitignore setup to protect your virtual environment."
+---
+
+Two operations make up the majority of your day-to-day work with GitHub. The first is **cloning** — downloading an existing project from GitHub to your computer. The second is **creating** — initializing a new project locally and pushing it to GitHub for the first time. Let's learn both.
+
+## Cloning a repository
+
+Cloning means downloading a complete project from GitHub, including all its files and its entire history.
+
+### Open your terminal in the right folder
+
+Before cloning, navigate to where you want the project to live. Instead of using `cd` commands, use these shortcuts:
+
+<Tip>
+  **Mac:** Right-click any folder in Finder → Services → **New Terminal at Folder** (or hold Option and right-click → **Open in Terminal**)
+
+  **Windows:** Right-click any folder in File Explorer → **Open in Terminal** (or Shift + right-click → **Open PowerShell window here**)
+
+  This opens the terminal already inside that folder — no navigation needed!
+</Tip>
+
+### Clone a project
+
+<Tabs>
+  <Tab title="HTTPS (Recommended)">
+    ```bash
+    # Navigate to where you want the project saved
+    cd ~/Documents   # Mac
+    cd C:\Users\YourName\Documents   # Windows
+
+    # Clone using the HTTPS URL
+    git clone https://github.com/openai/openai-quickstart-python.git
+
+    # Enter the project folder
+    cd openai-quickstart-python
+
+    # Open in VS Code
+    code .
+    ```
+  </Tab>
+
+  <Tab title="SSH">
+    ```bash
+    # Navigate to where you want the project saved
+    cd ~/Documents   # Mac
+    cd C:\Users\YourName\Documents   # Windows
+
+    # Clone using the SSH URL
+    git clone git@github.com:openai/openai-quickstart-python.git
+
+    # Enter the project folder
+    cd openai-quickstart-python
+
+    # Open in VS Code
+    code .
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  **If `code .` doesn't work**, you need to enable the shell command first:
+
+  **Mac:** Open VS Code → press `Cmd+Shift+P` → type **Shell Command: Install 'code' command in PATH** → press Enter → restart your terminal.
+
+  **Windows:** During VS Code installation, check **Add to PATH**. If you missed it, reinstall VS Code and tick that option, or right-click the project folder and choose **Open with Code**.
+</Note>
+
+After cloning, Git has downloaded all the project files and all of its commit history. You can now run, modify, and learn from the code immediately.
+
+<Tip>
+  Keep all your cloned projects in a consistent location like `~/Documents/Projects` or `~/repos`. This makes them easy to find later.
+</Tip>
+
+## Creating your own repository
+
+Let's put your `python-for-ai` project on GitHub so it's backed up online.
+
+### Step 0: Create a .gitignore file first
+
+<Warning>
+  **Do this before anything else.** Without a `.gitignore`, you might accidentally push your `.venv` folder to GitHub — it can be several gigabytes and will cause your push to fail or take an extremely long time.
+</Warning>
+
+Create a file called `.gitignore` in your project's root folder and add this content:
+
+```
+# .gitignore — tells Git what NOT to track
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+```
+
+Save the file. Git will now permanently ignore those files and folders.
+
+### Step 1: Create the repository on GitHub
+
+1. Go to [github.com](https://github.com) and click the green **New** button (or click **+** → **New repository**)
+2. Fill in the details:
+   - **Repository name:** `python-for-ai`
+   - **Description:** `Learning Python for AI development`
+   - **Visibility:** Choose **Private** for now — you can make it public later
+3. **Do not** add a README, .gitignore, or license at this step
+4. Click **Create repository**
+
+### Step 2: Connect your local project to GitHub
+
+GitHub shows you the commands to use right after creating the repo. Run the appropriate set for your authentication method:
+
+<Tabs>
+  <Tab title="HTTPS (Recommended)">
+    ```bash
+    # Navigate to your project folder
+    cd ~/Documents/python-for-ai   # Mac
+    cd C:\Users\YourName\Documents\python-for-ai   # Windows
+
+    # Initialize Git
+    git init
+
+    # Stage all your files
+    git add .
+
+    # Create your first commit
+    git commit -m "Initial commit"
+
+    # Rename the branch to main
+    git branch -M main
+
+    # Connect to GitHub (replace YOUR-USERNAME with your actual username)
+    git remote add origin https://github.com/YOUR-USERNAME/python-for-ai.git
+
+    # Push your code
+    git push -u origin main
+    ```
+  </Tab>
+
+  <Tab title="SSH">
+    ```bash
+    # Navigate to your project folder
+    cd ~/Documents/python-for-ai   # Mac
+    cd C:\Users\YourName\Documents\python-for-ai   # Windows
+
+    # Initialize Git
+    git init
+
+    # Stage all your files
+    git add .
+
+    # Create your first commit
+    git commit -m "Initial commit"
+
+    # Rename the branch to main
+    git branch -M main
+
+    # Connect to GitHub using SSH (replace YOUR-USERNAME)
+    git remote add origin git@github.com:YOUR-USERNAME/python-for-ai.git
+
+    # Push your code
+    git push -u origin main
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  When you push for the first time using HTTPS, Git will ask for your GitHub username and your personal access token (not your GitHub password). VS Code will remember the token so you won't be asked again.
+</Note>
+
+## The daily workflow
+
+Once your project is on GitHub, your routine is just three commands:
+
+```bash
+# After making changes to your code...
+
+# Stage all changes
+git add .
+
+# Commit with a descriptive message
+git commit -m "Add new feature"
+
+# Upload to GitHub
+git push
+```
+
+That's 90% of everything you'll ever do with Git.
+
+## Common tasks
+
+<AccordionGroup>
+  <Accordion title="Clone a repository using VS Code's UI">
+    1. Press `Ctrl/Cmd + Shift + P` to open the Command Palette
+    2. Type **Git: Clone** and select it
+    3. Paste the repository URL
+    4. Choose a folder to save the project
+    5. VS Code opens the cloned project automatically
+  </Accordion>
+
+  <Accordion title="Private vs public repositories">
+    - **Private** — Only you (and anyone you invite) can see the repository. Good for learning projects and work-in-progress code.
+    - **Public** — Anyone on the internet can see it. Good for portfolio projects and open-source work.
+
+    You can switch between private and public at any time in the repository's **Settings** tab on GitHub.
+  </Accordion>
+
+  <Accordion title="What goes in .gitignore?">
+    ```
+    # .gitignore — tells Git what NOT to track
+    .venv/
+    .env
+    __pycache__/
+    *.pyc
+    .DS_Store
+    ```
+
+    The `.venv/` folder contains all your installed packages and can be several gigabytes. The `.env` file contains your secret API keys. Neither should ever go to GitHub.
+  </Accordion>
+</AccordionGroup>
+
+## Practice exercise
+
+Try all three of these to build your muscle memory:
+
+1. Clone any Python project on GitHub that interests you
+2. Create a new repository for one of your practice scripts
+3. Make a small change to that script, commit it, and push
+
+## What's next?
+
+VS Code has a built-in visual interface for all Git operations. Learn how to use it so you never have to leave your editor.
+
+<Card
+  title="VS Code Git"
+  icon="code"
+  href="/tools/git/vscode-git"
+>
+  Commit, push, and pull without touching the terminal
+</Card>

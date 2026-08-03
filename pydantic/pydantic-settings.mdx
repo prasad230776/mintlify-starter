@@ -1,0 +1,258 @@
+---
+title: "Pydantic Settings: Type-Safe App Configuration"
+sidebarTitle: "Pydantic Settings"
+description: "Replace raw os.getenv() calls with BaseSettings to get automatic type parsing, .env file support, secret masking, and validated configuration objects."
+---
+
+Environment variables are always strings. When you read `PORT=8000` or `DEBUG=False` from the environment with `os.getenv()`, you get back the text `"8000"` and `"False"` — not an integer and a boolean. Manually converting and validating every variable is error-prone and repetitive. **Pydantic Settings** solves this by validating and parsing environment variables into proper Python types automatically, using the same `BaseModel` syntax you already know.
+
+---
+
+## The Problem with Raw Environment Variables
+
+```python
+import os
+
+# If you set PORT=8000 in your environment:
+port = os.getenv("PORT")
+print(type(port))  # <class 'str'> — not an integer!
+
+# If you set DEBUG=False in your environment:
+debug = os.getenv("DEBUG")
+print(type(debug))  # <class 'str'>
+if debug:
+    # This runs! Because "False" is a non-empty string → evaluates to True
+    print("Debug mode active")
+```
+
+You must manually convert strings to their correct types and handle missing variables yourself. Pydantic Settings automates all of that.
+
+---
+
+## Installation
+
+Pydantic Settings is a separate package in Pydantic v2:
+
+```bash
+pip install pydantic-settings
+```
+
+```bash
+uv add pydantic-settings
+```
+
+---
+
+## Basic Usage
+
+Create a class that inherits from `BaseSettings` and declare your configuration fields:
+
+```python
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    api_key: str
+    port: int = 8000
+    debug: bool = False
+
+settings = Settings()
+```
+
+When you instantiate `Settings`, Pydantic automatically looks at your environment variables (case-insensitive):
+
+1. It looks for `API_KEY`. If not found, raises a `ValidationError` (no default provided).
+2. It looks for `PORT`. If found, converts the string to an integer. If not found, uses `8000`.
+3. It looks for `DEBUG`. If found, converts `"True"`, `"1"`, `"yes"` → `True` and `"False"`, `"0"`, `"no"` → `False`. If not found, uses `False`.
+
+---
+
+## Reading from a `.env` File
+
+In development, store configuration in a `.env` file and tell Pydantic Settings to read it:
+
+```text
+# .env
+API_KEY=sk_test_123
+PORT=5000
+DEBUG=True
+```
+
+```python
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
+    api_key: str
+    port: int = 8000
+    debug: bool = False
+
+settings = Settings()
+print(settings.api_key)  # sk_test_123
+print(settings.port)     # 5000 (parsed as integer)
+print(settings.debug)    # True (parsed as bool)
+```
+
+`model_config` tells Pydantic to read from the `.env` file first. Environment variables set on your system will still override values in the file — system variables always take precedence.
+
+---
+
+## Environment Prefix
+
+If your project shares an environment with other applications, prefix your variables to avoid collisions:
+
+```text
+# .env
+MYAPP_API_KEY=sk_test_123
+MYAPP_PORT=5000
+```
+
+```python
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_prefix="myapp_"
+    )
+
+    api_key: str
+    port: int = 8000
+
+settings = Settings()
+# Reads from MYAPP_API_KEY and MYAPP_PORT
+print(settings.api_key)  # sk_test_123
+```
+
+---
+
+## Hiding Secrets with `SecretStr`
+
+Use `SecretStr` for sensitive values like passwords and API keys. Pydantic masks the value in logs and string representations:
+
+```python
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    database_password: SecretStr
+
+settings = Settings(database_password="super-secret-password")
+
+# Hidden when printed — safe for logs
+print(settings.database_password)
+# SecretStr('**********')
+
+# Access the real value only when you need it
+print(settings.database_password.get_secret_value())
+# super-secret-password
+```
+
+<Warning>
+  Always use `SecretStr` for API keys, passwords, and tokens. Never let them appear in log files or error messages.
+</Warning>
+
+---
+
+## Caching Settings with `lru_cache`
+
+Reading and validating settings on every call can be slow. Use `lru_cache` to load settings once and reuse the same instance throughout your application:
+
+```python
+from functools import lru_cache
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    api_key: str
+
+@lru_cache
+def get_settings():
+    return Settings()
+
+# Use throughout your app — Settings() is only called once
+settings = get_settings()
+```
+
+In FastAPI, you inject this function as a dependency:
+
+```python
+from fastapi import Depends
+
+@app.get("/config")
+def show_config(settings: Settings = Depends(get_settings)):
+    return {"model": settings.model}
+```
+
+---
+
+## Environment-Specific Settings
+
+Add properties to your settings class for environment-aware behavior:
+
+```python
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
+    environment: str = "development"
+    debug: bool = False
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+settings = Settings()
+if settings.is_production:
+    # Production-specific behavior
+    pass
+```
+
+---
+
+## Complete Application Example
+
+**`.env`**
+
+```text
+OPENAI_API_KEY=sk-your-key
+MODEL=gpt-4.1
+MAX_TOKENS=200
+DEBUG=True
+PORT=8000
+```
+
+**`config.py`**
+
+```python
+from functools import lru_cache
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
+    openai_api_key: SecretStr   # Hidden in logs
+    model: str = "gpt-4.1"
+    max_tokens: int = 200
+    debug: bool = False
+    port: int = 8000
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+```
+
+---
+
+## Summary
+
+| Feature | How it helps |
+|---------|-------------|
+| `BaseSettings` | Reads environment variables and validates their types automatically |
+| `env_file=".env"` | Loads variables from a `.env` file in development |
+| `env_prefix` | Namespaces your app's variables to avoid collisions |
+| `SecretStr` | Masks sensitive values in logs and string representations |
+| `lru_cache` | Ensures settings are loaded only once for the entire application |
+
+Pydantic Settings is the recommended way to manage configuration in FastAPI, and it is a standard practice in every modern Python application.

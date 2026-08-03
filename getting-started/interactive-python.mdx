@@ -1,0 +1,150 @@
+---
+title: "Interactive Python Mode in VS Code"
+sidebarTitle: "Interactive Python"
+description: "Set up VS Code's interactive Python window to run code cells with Shift+Enter and see results instantly — perfect for AI development."
+icon: "sparkles"
+---
+
+Interactive Python mode is the most productive way to write Python, and it is the primary coding style used throughout this course. It combines the clean organization of `.py` files with the instant feedback of Jupyter notebooks — giving you the best of both worlds.
+
+## The best of both worlds
+
+Imagine cooking and tasting as you go, rather than waiting until the entire meal is done. That is Interactive Python:
+
+- Write code in a clean `.py` file
+- Run pieces of it instantly with `Shift + Enter`
+- See results immediately in a side panel
+- Keep variables in memory between runs
+
+<Note>
+  This is how the examples in this course are run. Once you try it, you will understand why it is so powerful for learning and building AI applications.
+</Note>
+
+## Why it's perfect for AI development
+
+When you work with AI and data:
+- You are constantly inspecting data to understand its shape and values
+- Testing transformations before applying them to the full dataset
+- Checking intermediate outputs to debug a pipeline
+- Experimenting with different model parameters
+
+Running an entire file every time (like we did with `hello.py`) would be slow and frustrating. Interactive mode lets you work **iteratively** — one small piece at a time.
+
+## Prerequisites
+
+Interactive Python requires the IPython kernel. Install it now:
+
+1. Make sure your virtual environment is active (you should see `(.venv)` in your terminal)
+2. Run:
+
+```bash
+pip install ipykernel
+```
+
+This package allows the Jupyter interactive window to run Python code with full Jupyter features.
+
+## Enable interactive mode in VS Code
+
+<Steps>
+  <Step title="Open VS Code settings">
+    Press `Ctrl/Cmd + ,` (comma) or go to **File → Preferences → Settings**.
+  </Step>
+
+  <Step title="Find the execute selection setting">
+    Search for **execute selection** in the settings search bar.
+  </Step>
+
+  <Step title="Enable the setting">
+    Find **Jupyter → Interactive Window → Text Editor: Execute Selection** and check the box to enable it.
+
+    What this does: when you press `Shift + Enter`, your selected code runs in the Jupyter interactive window instead of the plain Python terminal. This gives you a much richer, more visual experience.
+  </Step>
+</Steps>
+
+That's all the configuration needed. You are ready to use interactive mode.
+
+## Your first interactive session
+
+1. Create a new file called `interactive_demo.py`
+
+2. Type this code:
+
+```python
+# Let's explore interactive mode
+name = "Python Learner"
+print(f"Hello, {name}!")
+
+# Some data to work with
+numbers = [1, 2, 3, 4, 5]
+print(f"Numbers: {numbers}")
+
+# Calculate something
+total = sum(numbers)
+print(f"Total: {total}")
+```
+
+3. Place your cursor on the first line
+
+4. Press `Shift + Enter`
+
+Watch what happens:
+- An **Interactive** window opens on the right side of your editor
+- Your code runs line by line
+- Output appears immediately in the panel
+
+## Interactive superpowers
+
+### Run selected code
+
+Highlight any block of code and press `Shift + Enter` — only that selection runs. This means you can test a single function, a single loop, or even a single expression without re-running the whole file.
+
+### Variables stay in memory
+
+Run these steps one at a time to see how variables persist:
+
+```python
+# Step 1: create a variable
+message = "Hello"
+```
+
+```python
+# Step 2: use it later (even after more edits)
+print(message + " World!")
+```
+
+```python
+# Step 3: modify it
+message = message.upper()
+print(message)
+```
+
+The variable `message` stays available throughout your entire interactive session — just like in a Jupyter notebook.
+
+## Practice and exercises
+
+Reinforce everything you have learned in the Getting Started section with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+    href="https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Getting_Started_Practice.ipynb"
+  >
+    Practice all the setup, package verification, and interactive commands from this section — open in Google Colab.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+    href="https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Getting_Started_Exercises.ipynb"
+  >
+    Test your environment setup and basic debugging skills with interactive exercises — open in Google Colab.
+  </Card>
+</CardGroup>
+
+<Card
+  title="Start Learning Python Fundamentals"
+  icon="rocket"
+  href="/basic-python/python-basics"
+>
+  Your environment is ready. Let's dive into Python fundamentals!
+</Card>

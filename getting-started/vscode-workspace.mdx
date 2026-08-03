@@ -1,0 +1,105 @@
+---
+title: "Creating a VS Code Workspace for Python"
+sidebarTitle: "VS Code Workspace"
+description: "Create a dedicated Python projects folder, open it in VS Code, and save a workspace file so you can return to your project in seconds."
+icon: "folder-open"
+---
+
+Before you write any code, it is worth spending two minutes organizing your project structure. A dedicated folder and a VS Code workspace file means you can jump straight back into your project with a double-click every time.
+
+## Create a projects folder
+
+<Tip>
+  Having one folder for all your Python projects keeps your computer organized and makes it easy to find your code later.
+</Tip>
+
+1. **Create a main folder** for all your Python work:
+   - **Windows**: Create a folder called `PythonProjects` inside your Documents
+   - **macOS**: Create a folder called `PythonProjects` in your home directory
+   - **Linux**: Create a folder called `PythonProjects` in your home directory
+
+2. **Create your first project folder:**
+   - Inside `PythonProjects`, create a new folder called `python-for-ai` (all lowercase)
+   - This will be your learning project for this entire course
+
+<Note>
+  You can name your project folder anything you like, but using lowercase letters with dashes (called "kebab-case") like `python-for-ai` or `my-first-project` is the convention. It also matches how projects appear on GitHub.
+</Note>
+
+## Open the folder in VS Code
+
+There are several ways to open your new project folder:
+
+**Method 1: From inside VS Code**
+1. Open VS Code
+2. Click **File → Open Folder** (or press `Ctrl/Cmd + O`)
+3. Navigate to your `python-for-ai` folder
+4. Click **Select Folder** (Windows) or **Open** (Mac/Linux)
+
+**Method 2: From your file explorer**
+- **Windows**: Right-click the folder → **Open with Code**
+- **macOS**: Drag the folder onto the VS Code icon in the Dock
+- **Linux**: Right-click the folder → **Open with Code**
+
+## Understanding the interface
+
+When you open a folder in VS Code you will see:
+
+- **Left sidebar** — the Explorer panel showing all files in your project (currently empty)
+- **Main area** — where you write code
+- **Bottom panel** — Terminal, Problems, and Output tabs
+- **Top bar** — menu and tabs for open files
+
+<Note>
+  VS Code always works with folders, not individual files. Working at the folder level helps VS Code understand your entire project structure and provide better suggestions.
+</Note>
+
+## Save as a workspace
+
+A workspace saves your project settings and makes it easy to return to exactly where you left off.
+
+1. With your `python-for-ai` folder open, click **File → Save Workspace As...**
+2. Save it inside the same `python-for-ai` folder
+3. Name it `python-for-ai.code-workspace`
+4. Click **Save**
+
+## What is a workspace?
+
+A workspace file acts like a bookmark for your project. It remembers:
+- Which folder you are working in
+- Your editor settings for this specific project
+- Which files you had open last time
+- Your debugging configuration
+
+## Test your workspace
+
+Let's make sure everything works:
+
+1. Close VS Code completely
+2. Go to your `python-for-ai` folder
+3. Double-click the `python-for-ai.code-workspace` file
+4. VS Code opens with your project ready to go
+
+<Tip>
+  Create a desktop shortcut to your workspace file for even quicker access to your project.
+</Tip>
+
+## Project structure
+
+Your folder should now look like this:
+
+```
+PythonProjects/
+└── python-for-ai/
+    └── python-for-ai.code-workspace
+```
+
+You are ready to create your first Python file!
+
+<Card
+  title="Your First Python File"
+  icon="file-code"
+  href="/getting-started/first-python-file"
+>
+  Create and run your first Python program.
+</Card>

@@ -1,0 +1,378 @@
+---
+title: "Object-Oriented Programming with Python Classes"
+sidebarTitle: OOP & Classes
+description: "Build Python classes with constructors, inheritance, encapsulation, properties, abstract base classes, and understand class vs instance variables."
+---
+
+Object-Oriented Programming (OOP) is a paradigm that groups related data (attributes) and behaviours (methods) into reusable blueprints called **classes**. An individual object built from a class is an **instance**. Mastering OOP in Python is essential for building scalable applications and understanding frameworks like FastAPI and Pydantic.
+
+---
+
+## Classes and Instances
+
+A class is a blueprint for creating objects. In this example you create a simple `Student` class with two attributes (`name` and `age`) and two methods (`introduce()` and `study()`):
+
+```python
+class Student:
+    # Constructor
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    # Method
+    def study(self):
+        print(f"{self.name} is studying.")
+
+    # Method
+    def introduce(self):
+        print(f"My name is {self.name}.")
+        print(f"I am {self.age} years old.")
+
+
+# Create an object
+student1 = Student("Alice", 20)
+
+# Access attributes
+print(student1.name)
+print(student1.age)
+
+# Call methods
+student1.introduce()
+student1.study()
+```
+
+Output:
+
+```
+Alice
+20
+My name is Alice.
+I am 20 years old.
+Alice is studying.
+```
+
+Key concepts demonstrated:
+- **Class**: `Student`
+- **Object**: `student1`
+- **Attributes**: `name`, `age`
+- **Methods**: `introduce()`, `study()`
+- **Constructor**: `__init__()` initialises the object's attributes when it is created.
+
+---
+
+## Attributes and Methods
+
+Classes can hold both data and code, categorised into instance-level and class-level members.
+
+### Instance Methods
+
+Functions inside a class that operate on a specific instance. They must accept `self` as the first argument:
+
+```python
+class Account:
+    def __init__(self, owner: str, balance: float):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount: float):
+        self.balance += amount
+        return self.balance
+```
+
+### Class Attributes and Methods (`@classmethod`)
+
+**Class attributes** are variables shared by all instances. **Class methods** are decorated with `@classmethod` and accept `cls` (the class itself) instead of `self`. They are used for factory methods or modifying class-level state:
+
+```python
+class Account:
+    bank_name = "State Bank of India"  # Class attribute
+
+    def __init__(self, owner: str, balance: float):
+        self.owner = owner
+        self.balance = balance
+
+    @classmethod
+    def update_bank(cls, new_name: str):
+        cls.bank_name = new_name  # Modifies class-level attribute
+```
+
+### Static Methods (`@staticmethod`)
+
+Static methods do not accept `self` or `cls`. They act like helper functions grouped inside the class namespace:
+
+```python
+class Account:
+    @staticmethod
+    def is_valid_amount(amount: float) -> bool:
+        return amount > 0
+```
+
+### Type Checking — `type` vs `isinstance`
+
+```python
+class Animal: pass
+class Dog(Animal): pass
+
+buddy = Dog()
+
+print(type(buddy) is Dog)        # True
+print(type(buddy) is Animal)     # False (checks exact class)
+print(isinstance(buddy, Animal)) # True (checks inheritance hierarchy)
+```
+
+<Tip>
+Prefer `isinstance()` over `type()` when writing polymorphic code, because it correctly handles subclasses.
+</Tip>
+
+---
+
+## Class Inheritance
+
+Inheritance allows a child class (subclass) to inherit attributes and methods from a parent class (superclass):
+
+```python
+class Animal:
+    def __init__(self, name: str):
+        self.name = name
+
+    def eat(self):
+        return f"{self.name} is eating"
+
+# Dog inherits from Animal
+class Dog(Animal):
+    def __init__(self, name: str, breed: str):
+        super().__init__(name)  # Initialise parent attributes
+        self.breed = breed
+
+    def bark(self):
+        return "Woof!"
+
+buddy = Dog("Buddy", "Golden Retriever")
+print(buddy.eat())  # Buddy is eating (inherited method)
+print(buddy.bark()) # Woof!
+```
+
+### Passing Arguments with the Class Name (`__init_subclass__`)
+
+You can pass custom configuration arguments directly inside the class declaration parentheses next to the parent class name, using `__init_subclass__`:
+
+```python
+class DatabaseModel:
+    table_name: str
+
+    # Hook called when a subclass is defined
+    def __init_subclass__(cls, table: str, **kwargs):
+        super().__init_subclass__(**kwargs)
+        cls.table_name = table
+
+# Passing the 'table' argument directly with the class name
+class UserProfile(DatabaseModel, table="users"):
+    pass
+
+print(UserProfile.table_name)  # Output: users
+```
+
+<AccordionGroup>
+  <Accordion title="What happens when this code runs?">
+    1. **Class-level Interception** — When Python compiles `UserProfile`, it notices that `DatabaseModel` defines `__init_subclass__`.
+    2. **Hook Execution** — Python automatically calls `DatabaseModel.__init_subclass__(UserProfile, table="users")`.
+    3. **Property Assignment** — The method receives the newly created subclass as `cls` and the keyword argument `table`, then sets `cls.table_name = "users"`. This operates at **class-definition time**, before any instances are created.
+  </Accordion>
+  <Accordion title="Why use this pattern?">
+    In ORM libraries (like SQLAlchemy or SQLModel) or API frameworks, it is common to define database tables or routes declaratively. This pattern allows subclasses to configure themselves at definition time, enabling clean, readable class-based configuration.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Encapsulation
+
+Encapsulation restricts direct access to an object's internal state to prevent accidental modifications.
+
+### Private and Protected Fields
+
+- **Protected** (`_name`) — A convention suggesting the field is for internal/subclass use. Python does not enforce this.
+- **Private** (`__pin`) — Triggers **Name Mangling** (`_ClassName__pin`), causing Python to raise an `AttributeError` if accessed directly.
+
+```python
+class User:
+    def __init__(self, username: str, pin: str):
+        self.username = username    # Public
+        self._status = "active"     # Protected (convention only)
+        self.__pin = pin            # Private (name mangled)
+```
+
+---
+
+## Properties
+
+Properties let you define methods that behave like attributes — useful for validating data when reading or writing a field.
+
+### Property Getters and Setters (`@property`)
+
+```python
+class Product:
+    def __init__(self, name: str, price: float):
+        self.name = name
+        self._price = price
+
+    @property
+    def price(self) -> float:
+        """Getter method"""
+        return self._price
+
+    @price.setter
+    def price(self, value: float):
+        """Setter method with validation"""
+        if value < 0:
+            raise ValueError("Price cannot be negative")
+        self._price = value
+
+# Usage
+item = Product("Laptop", 999.0)
+print(item.price)    # Accesses property getter -> 999.0
+item.price = 1050.0  # Accesses property setter
+```
+
+---
+
+## Abstract Classes
+
+The `abc` module lets you define abstract classes that cannot be instantiated directly and force subclasses to implement specific methods:
+
+```python
+from abc import ABC, abstractmethod
+
+class BaseRepository(ABC):
+    @abstractmethod
+    def save(self, data: dict) -> None:
+        """Subclasses must implement this method"""
+        pass
+
+# repo = BaseRepository()  # TypeError: Can't instantiate abstract class
+
+class SQLRepository(BaseRepository):
+    def save(self, data: dict) -> None:
+        print(f"Saving {data} to Database")
+```
+
+---
+
+## Introspection
+
+Python lets you inspect objects at runtime using `__dict__` and `__annotations__`:
+
+```python
+class User:
+    username: str
+    email: str
+
+    def __init__(self, username: str, email: str):
+        self.username = username
+        self.email = email
+
+# Inspecting class annotations
+print(User.__annotations__)
+# Output: {'username': <class 'str'>, 'email': <class 'str'>}
+
+# Inspecting instance attributes
+u = User(username="alice", email="alice@example.com")
+print(u.__dict__)
+# Output: {'username': 'alice', 'email': 'alice@example.com'}
+```
+
+---
+
+## Type Annotations, Class Variables, and Instance Variables
+
+Understanding the difference between these three concepts is critical when using frameworks like Pydantic.
+
+### Type Annotations (no value stored)
+
+A type annotation only specifies the expected type — it does **not** create or initialise the attribute:
+
+```python
+class Product:
+    name: str
+    price: float
+```
+
+Attempting to access them through the class raises an error:
+
+```python
+print(Product.name)
+# AttributeError: type object 'Product' has no attribute 'name'
+```
+
+### Instance Variables
+
+Instance variables are created when a value is assigned to `self`. Each object gets its own copy:
+
+```python
+class Product:
+    name: str
+    price: float
+
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+
+p1 = Product("Laptop", 999.99)
+p2 = Product("Phone", 699.99)
+
+print(p1.name)   # Laptop
+print(p2.name)   # Phone
+```
+
+### Class Variables
+
+A class variable belongs to the class and is shared by all instances:
+
+```python
+class Product:
+    category = "Electronics"
+
+
+print(Product.category)    # Electronics
+
+p = Product()
+print(p.category)          # Electronics
+```
+
+### Using `ClassVar` to Be Explicit
+
+Use `ClassVar` from `typing` to clearly signal that an attribute is a class variable — especially important when using Pydantic or dataclasses:
+
+```python
+from typing import ClassVar
+
+class Product:
+    category: ClassVar[str] = "Electronics"
+```
+
+In Pydantic:
+
+```python
+from typing import ClassVar
+from pydantic import BaseModel
+
+class Product(BaseModel):
+    category: ClassVar[str] = "Electronics"
+    name: str
+```
+
+Here `category` is a class variable (Pydantic ignores it as a model field) and `name` is a required model field.
+
+### Comparison Table
+
+| Declaration | Plain Python | Pydantic |
+|-------------|--------------|----------|
+| `name: str` | Type annotation only | Required model field |
+| `name: str = "Siva"` | Class variable | Model field with a default value |
+| `name: ClassVar[str] = "Siva"` | Class variable | Class variable (ignored as a model field) |
+| `self.name = value` | Creates an instance variable | Not applicable inside `BaseModel` |
+
+<Tip>
+Using `ClassVar` makes your intent explicit and prevents frameworks like Pydantic and dataclasses from treating the attribute as an instance field. It is always the recommended approach.
+</Tip>

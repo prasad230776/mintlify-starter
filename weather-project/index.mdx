@@ -1,0 +1,59 @@
+---
+title: "Weather Project: Modern Python with uv and Real APIs"
+sidebarTitle: "Weather Project"
+description: "Build a complete weather data analysis project using uv for fast package management, virtual environments for isolation, and the Open-Meteo API for live data."
+---
+
+This section brings together everything you've learned — project structure, APIs, data processing, and visualization — into a single end-to-end project. You'll build a weather data analysis application that fetches real temperature data from a live API, processes it with pandas, and generates charts with matplotlib.
+
+Along the way, you'll also learn to use `uv`, a modern Python tool that replaces `pip` and `venv` with a single, dramatically faster command-line tool. Once you start using `uv`, the traditional approach will feel slow and cumbersome by comparison.
+
+## What you'll build
+
+By the end of this section, you'll have a working Python project that:
+
+- Fetches 7 days of historical weather data from the Open-Meteo API (no API key required)
+- Loads the data into a pandas DataFrame for analysis
+- Generates a temperature chart with matplotlib
+- Saves both the chart and the raw data to your project's `data/` folder
+- Is set up using modern `uv` tooling with a proper `pyproject.toml`
+
+## What you'll learn
+
+<CardGroup cols={2}>
+  <Card
+    title="Why uv?"
+    icon="bolt"
+    href="/weather-project/uv-intro"
+  >
+    See why uv is 10–100x faster than pip and how it simplifies your entire workflow
+  </Card>
+
+  <Card
+    title="Virtual Environments with uv"
+    icon="box"
+    href="/weather-project/virtual-env"
+  >
+    Create isolated project environments and manage dependencies the modern way
+  </Card>
+
+  <Card
+    title="Complete Project Setup"
+    icon="flag-checkered"
+    href="/weather-project/complete-setup"
+  >
+    Follow a step-by-step checklist to set up any new Python project professionally
+  </Card>
+
+  <Card
+    title="Weather Data Analysis"
+    icon="chart-line"
+    href="/weather-project/weather-data-analysis-project"
+  >
+    Build the complete weather analysis project with API calls, pandas, and matplotlib
+  </Card>
+</CardGroup>
+
+<Tip>
+  The Open-Meteo API used in this project is completely free and requires no API key — you can run the project immediately without signing up for anything.
+</Tip>

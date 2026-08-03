@@ -1,0 +1,173 @@
+---
+title: "Working with Text, JSON, and CSV Files"
+sidebarTitle: "Working with Data"
+description: "Read, write, and process the three most common data formats — plain text, JSON, and CSV — using only Python's built-in standard library tools."
+---
+
+Programs exist to process data. Python makes it straightforward to read, manipulate, and save different formats using only its standard library — no third-party packages required. This page covers the three most common data formats you will encounter: plain text, JSON, and CSV.
+
+---
+
+## 1. Handling Text Data
+
+Plain text (`.txt`) files are the simplest format. Python's built-in `open()` function lets you read and write them directly.
+
+<Tip>
+  Always use the `with` statement when opening files. It automatically closes the file for you when the block exits — even if an error occurs — preventing resource leaks.
+</Tip>
+
+### Reading Text Files
+
+```python
+# Reading the entire file content at once
+with open("sample.txt", "r") as file:
+    content = file.read()
+    print(content)
+
+# Reading file line-by-line (efficient for large files)
+with open("sample.txt", "r") as file:
+    for line in file:
+        print(line.strip())  # .strip() removes trailing newlines
+```
+
+### Writing Text Files
+
+Use `"w"` to write (overwrites the file if it exists) or `"a"` to append (adds to the end):
+
+```python
+# Writing to a file (creates it if it doesn't exist)
+with open("output.txt", "w") as file:
+    file.write("Hello, World!\n")
+    file.write("Writing data is easy in Python.")
+```
+
+---
+
+## 2. Handling JSON Data
+
+**JSON** (JavaScript Object Notation) is the standard data format for web APIs and configuration files. Python's built-in `json` module parses and generates JSON without any extra installation.
+
+### JSON ↔ Python Type Mapping
+
+| JSON | Python |
+|------|--------|
+| Object | `dict` |
+| Array | `list` |
+| String | `str` |
+| Number | `int`, `float` |
+| Boolean | `True`, `False` |
+| Null | `None` |
+
+### Core Functions
+
+| Function | Purpose |
+|----------|---------|
+| `json.loads()` | Convert a JSON string → Python object |
+| `json.dumps()` | Convert a Python object → JSON string |
+| `json.load()` | Read JSON data from a file |
+| `json.dump()` | Write JSON data to a file |
+
+### JSON Example
+
+```python
+import json
+
+# Python Dictionary
+user_profile = {
+    "name": "Alice",
+    "age": 25,
+    "skills": ["Python", "Machine Learning"],
+    "is_active": True
+}
+
+# 1. Convert Python Dict to JSON String (Serialization)
+json_string = json.dumps(user_profile, indent=4)
+print(json_string)
+
+# 2. Convert JSON String back to Python Dict (Deserialization)
+data_dict = json.loads(json_string)
+print(data_dict["name"])  # Alice
+
+# 3. Writing JSON to a file
+with open("profile.json", "w") as file:
+    json.dump(user_profile, file, indent=4)
+
+# 4. Reading JSON from a file
+with open("profile.json", "r") as file:
+    loaded_data = json.load(file)
+    print(loaded_data["skills"])  # ['Python', 'Machine Learning']
+```
+
+---
+
+## 3. Handling CSV Data
+
+**CSV** (Comma-Separated Values) is the standard format for spreadsheets and tabular data. Python's built-in `csv` module makes reading and writing CSV files straightforward.
+
+### Reading CSV Files
+
+<Tabs>
+  <Tab title="As Lists">
+    Each row is returned as a list of strings:
+
+    ```python
+    import csv
+
+    with open("employees.csv", "r") as file:
+        reader = csv.reader(file)
+        for row in reader:
+            print(row)  # ['Name', 'Age', 'Role']
+    ```
+  </Tab>
+  <Tab title="As Dictionaries (Recommended)">
+    `DictReader` uses the header row as keys — much easier to work with:
+
+    ```python
+    import csv
+
+    with open("employees.csv", "r") as file:
+        dict_reader = csv.DictReader(file)
+        for row in dict_reader:
+            print(f"Name: {row['Name']}, Role: {row['Role']}")
+    ```
+  </Tab>
+</Tabs>
+
+### Writing CSV Files
+
+Use `DictWriter` to write dictionaries as rows, with automatic header support:
+
+```python
+import csv
+
+fieldnames = ["Product", "Price", "Stock"]
+products = [
+    {"Product": "Laptop", "Price": 999.99, "Stock": 10},
+    {"Product": "Mouse",  "Price": 29.99,  "Stock": 50}
+]
+
+with open("inventory.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+    # Write the header row (Product, Price, Stock)
+    writer.writeheader()
+
+    # Write the data rows
+    writer.writerows(products)
+```
+
+<Note>
+  Pass `newline=""` when opening CSV files for writing on Windows. Without it, Python adds extra blank lines between rows due to how the `csv` module handles line endings.
+</Note>
+
+---
+
+## Format Comparison
+
+| Feature | Text (`.txt`) | JSON | CSV |
+|---------|--------------|------|-----|
+| Structure | Unstructured | Hierarchical (nested) | Tabular (flat rows) |
+| Best for | Logs, notes | APIs, config files | Spreadsheets, datasets |
+| Python module | Built-in `open()` | `json` | `csv` |
+| Human-readable | Yes | Yes (with `indent`) | Yes |
+| Nested data | No | Yes | No |

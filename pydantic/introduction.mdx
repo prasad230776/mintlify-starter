@@ -1,0 +1,153 @@
+---
+title: "Pydantic: Runtime Data Validation for Python"
+sidebarTitle: "Introduction"
+description: "Discover why Pydantic is essential for AI and API development — catching invalid data at the source using type hints before bugs reach production."
+---
+
+Python is a dynamically typed language. That flexibility is great for quick scripts, but it becomes a serious liability when you are building real applications that accept data from external sources. **Pydantic** is the library that bridges the gap: it validates data at runtime using the type hints you already write, giving you clear errors the moment bad data enters your system.
+
+---
+
+## The Problem with Python's Dynamic Typing
+
+Python lets you do things like this without complaint:
+
+```python
+age = 25
+age = "twenty-five"
+age = ["25", 25, None]
+```
+
+No errors. Python doesn't care. This is fine for exploratory code, but it turns into a nightmare the moment your application depends on specific types.
+
+---
+
+## When Things Go Wrong
+
+Imagine building an API that receives user data:
+
+```python
+def create_user(data):
+    user_id = data["id"]
+    email = data["email"]
+    age = data["age"]
+
+    # Later in your code...
+    birth_year = 2025 - age  # What if age is "25" instead of 25?
+```
+
+You expect this JSON payload:
+
+```json
+{"id": 1, "email": "dave@example.com", "age": 25}
+```
+
+But the client sends:
+
+```json
+{"id": 1, "email": null, "age": "unknown"}
+```
+
+Your code crashes — and without Pydantic, the crash happens deep inside your business logic, far from where the bad data entered the system.
+
+---
+
+## What Pydantic Does
+
+Pydantic validates data at runtime. You define what your data *should* look like, and Pydantic ensures it matches before any of your business logic runs:
+
+```python
+from pydantic import BaseModel
+
+class User(BaseModel):
+    id: int
+    email: str
+    age: int
+
+# Valid data — works fine
+user = User(id=1, email="dave@example.com", age=25)
+
+# Invalid data — fails immediately with a clear error
+user = User(id=1, email=None, age="unknown")
+```
+
+When validation fails, Pydantic tells you **exactly** what went wrong:
+
+```
+2 validation errors for User
+email
+  Input should be a valid string
+age
+  Input should be a valid integer, unable to parse string as an integer
+```
+
+The problem is caught at the source.
+
+---
+
+## Where You'll Encounter Pydantic
+
+Pydantic is the backbone of the modern Python ecosystem:
+
+| Framework / Tool | How it uses Pydantic |
+|-----------------|---------------------|
+| **FastAPI** | Request/response validation — every route parameter is a Pydantic model |
+| **Django Ninja** | API schemas for Django-based APIs |
+| **SQLModel** | Combines Pydantic with SQLAlchemy for database models |
+| **LangChain** | Structured output from LLM responses |
+| **OpenAI Python SDK** | Response parsing and schema definitions |
+
+Learning Pydantic is not just about this library — it is about learning the lingua franca that the entire modern Python ecosystem speaks.
+
+---
+
+## Why Pydantic Is Especially Important for AI Development
+
+<AccordionGroup>
+  <Accordion title="More robust applications">
+    Strict Pydantic models catch bugs before they reach production. You define what valid data looks like, and Pydantic enforces it at runtime rather than letting invalid data silently corrupt your system.
+  </Accordion>
+  <Accordion title="AI agents understand your code better">
+    When you define clear Pydantic models, AI coding assistants can understand your data structures. Models act as guardrails that guide both humans and AI tools working on the same codebase.
+  </Accordion>
+  <Accordion title="Required for agentic systems">
+    Building AI agents that call tools, process data, or interact with APIs requires structured output. Pydantic models define what the AI should return, making agent responses predictable and type-safe.
+  </Accordion>
+  <Accordion title="You'll encounter it everywhere">
+    FastAPI, LangChain, OpenAI SDKs, and most AI frameworks use Pydantic under the hood. Understanding it deeply will make every other tool easier to work with.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Installation
+
+Install Pydantic in your project with either `pip` or `uv`:
+
+```bash
+pip install pydantic
+```
+
+```bash
+uv add pydantic
+```
+
+---
+
+## A Quick First Look
+
+```python
+from pydantic import BaseModel
+
+class User(BaseModel):
+    id: int
+    email: str
+    age: int
+
+# Pydantic validates all three fields immediately on construction
+user = User(id=1, email="dave@example.com", age=25)
+print(user.id)     # 1
+print(user.email)  # dave@example.com
+```
+
+You define the shape of your data with a class. Pydantic does the rest. The following pages will walk you through type hints, model creation, field validation, nested models, and configuration management.

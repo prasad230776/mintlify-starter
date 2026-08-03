@@ -1,0 +1,239 @@
+---
+title: "Matplotlib — Building Publication-Quality Python Charts"
+sidebarTitle: "Matplotlib"
+description: "Create and customize line plots, histograms, scatter plots, bar charts, box plots, and multi-subplot grids using Matplotlib in Python."
+---
+
+Matplotlib is the foundational plotting library for Python. It gives you full control over every element of a chart — from axes and labels to grids and legends — allowing you to create publication-quality visualizations. Understanding Matplotlib thoroughly will make every other Python visualization library easier to learn, since most of them are built on top of it.
+
+## Import Convention
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+```
+
+---
+
+## Two Interfaces
+
+Matplotlib offers two main interfaces for building plots.
+
+<Tabs>
+  <Tab title="State-Based (plt.xxx)">
+    The simplest and most common method for single plots. You call functions directly on `pyplot`, and Matplotlib automatically manages the figure and axes under the hood.
+
+    ```python
+    x = [1, 2, 3]
+    y = [4, 5, 6]
+
+    plt.plot(x, y)
+    plt.show()
+    ```
+
+    Use this interface for single, straightforward charts.
+  </Tab>
+  <Tab title="Object-Oriented (fig, ax)">
+    Recommended for advanced layouts such as subplot grids or when you need to manage multiple charts simultaneously.
+
+    ```python
+    fig, ax = plt.subplots()
+    ax.plot([1, 2, 3], [4, 5, 6])
+    plt.show()
+    ```
+
+    Use this interface whenever you create more than one chart in a figure.
+  </Tab>
+</Tabs>
+
+---
+
+## Customizing a Plot
+
+You can customize every visual element of a chart through direct `plt.` commands.
+
+```python
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+# Plot the data
+plt.plot(x, y, label="Sine Wave", color="teal", linestyle="--", linewidth=2)
+
+# Title and axis labels
+plt.title("Customized Sine Wave Plot", fontsize=14, fontweight="bold", pad=15)
+plt.xlabel("X-Axis Values (Time)", fontsize=11)
+plt.ylabel("Y-Axis Values (Amplitude)", fontsize=11)
+
+# Axis boundaries and grid
+plt.xlim(0, 10)
+plt.ylim(-1.5, 1.5)
+plt.grid(True, linestyle=":", alpha=0.6)
+
+# Legend
+plt.legend(loc="upper right")
+
+# Custom tick labels
+plt.xticks([0, np.pi, 2*np.pi, 3*np.pi], ["0", "π", "2π", "3π"])
+
+plt.show()
+```
+
+---
+
+## Analyzing Numerical Data
+
+Continuous numerical data is best visualized with line plots, histograms, and scatter plots.
+
+### Line Plots — Trends Over Time
+
+Line plots show how numerical values change over a continuous interval (typically time).
+
+```python
+years = [2021, 2022, 2023, 2024, 2025]
+sales = [150, 220, 290, 410, 500]
+
+plt.plot(years, sales, marker="o", color="blue")
+plt.title("Sales Growth Over Time")
+plt.xlabel("Year")
+plt.ylabel("Sales")
+plt.show()
+```
+
+### Histograms — Distributions
+
+Histograms show the frequency distribution of a continuous variable by grouping values into bins.
+
+```python
+# Generate 1000 random values following a normal distribution
+scores = np.random.normal(loc=75, scale=10, size=1000)
+
+plt.hist(scores, bins=20, color="skyblue", edgecolor="black", alpha=0.7)
+plt.title("Distribution of Student Scores")
+plt.xlabel("Exam Scores")
+plt.ylabel("Number of Students")
+plt.show()
+```
+
+### Scatter Plots — Correlation
+
+Scatter plots reveal the relationship between two numerical variables.
+
+```python
+study_hours = [2, 4, 5, 7, 8, 10, 11, 12]
+exam_scores = [55, 62, 70, 78, 85, 92, 95, 100]
+
+plt.scatter(study_hours, exam_scores, color="orange", s=100, edgecolor="red")
+plt.title("Study Hours vs. Exam Scores")
+plt.xlabel("Hours Studied")
+plt.ylabel("Exam Score")
+plt.show()
+```
+
+---
+
+## Analyzing Categorical Data
+
+Categorical data (discrete groups like gender, courses, or job titles) is best visualized with bar charts.
+
+### Vertical Bar Charts
+
+Compare numerical values across different category groups.
+
+```python
+courses  = ["Python", "SQL", "Machine Learning", "Git"]
+students = [450, 320, 540, 180]
+
+plt.bar(courses, students, color=["#10B981", "#3B82F6", "#8B5CF6", "#F59E0B"])
+plt.title("Student Enrollment by Course")
+plt.ylabel("Number of Students")
+plt.show()
+```
+
+### Horizontal Bar Charts
+
+Use `barh` when category names are long — it prevents text overlap on the X-axis.
+
+```python
+categories = ["Software Engineer", "Data Scientist", "Product Manager", "UI/UX Designer"]
+salaries   = [110, 120, 105, 90]  # in thousands
+
+plt.barh(categories, salaries, color="purple")
+plt.title("Median Salaries by Role ($k)")
+plt.xlabel("Salary ($k)")
+plt.show()
+```
+
+---
+
+## Numerical vs. Categorical Data
+
+To compare the distribution of a numerical variable across categories, use a **box plot**.
+
+### Box Plots
+
+A box plot summarizes a dataset using five statistics: minimum, Q1, median, Q3, and maximum. It also makes outliers visible.
+
+```python
+class_A = [55, 62, 70, 78, 85, 90, 92, 100]
+class_B = [40, 50, 55, 60, 72, 80, 85, 90]
+class_C = [65, 75, 80, 85, 90, 95, 98, 100]
+
+data_to_plot = [class_A, class_B, class_C]
+
+plt.boxplot(data_to_plot, labels=["Class A", "Class B", "Class C"], patch_artist=True)
+plt.title("Exam Score Distribution by Class")
+plt.ylabel("Scores")
+plt.show()
+```
+
+---
+
+## Multi-Plot Layouts with Subplots
+
+When you need multiple charts displayed together, switch to the **Object-Oriented Interface** using `plt.subplots(rows, columns)`.
+
+```python
+# 2-row, 2-column grid of subplots
+fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(10, 8))
+
+x = np.linspace(0, 5, 50)
+
+# Top-Left — Linear
+axes[0, 0].plot(x, x, color="blue")
+axes[0, 0].set_title("Linear")
+
+# Top-Right — Quadratic
+axes[0, 1].plot(x, x**2, color="green")
+axes[0, 1].set_title("Quadratic")
+
+# Bottom-Left — Cubic
+axes[1, 0].plot(x, x**3, color="red")
+axes[1, 0].set_title("Cubic")
+
+# Bottom-Right — Exponential
+axes[1, 1].plot(x, np.exp(x), color="purple")
+axes[1, 1].set_title("Exponential")
+
+# Prevent title/label overlap
+plt.tight_layout()
+plt.show()
+```
+
+<Tip>
+  Always call `plt.tight_layout()` before `plt.show()` when using subplots. It automatically adjusts spacing so titles and axis labels do not overlap.
+</Tip>
+
+---
+
+## Chart Type Quick Reference
+
+| Chart Type | Best For | Matplotlib Function |
+|------------|----------|---------------------|
+| Line plot | Trends over time | `plt.plot()` |
+| Histogram | Distribution of a single numeric variable | `plt.hist()` |
+| Scatter plot | Correlation between two numeric variables | `plt.scatter()` |
+| Vertical bar chart | Comparing values across categories | `plt.bar()` |
+| Horizontal bar chart | Categories with long names | `plt.barh()` |
+| Box plot | Distribution across categories, outlier detection | `plt.boxplot()` |
+| Subplot grid | Multiple charts in one figure | `plt.subplots()` |

@@ -1,0 +1,184 @@
+---
+title: "Python Packages and pip Package Manager"
+sidebarTitle: "Packages & pip"
+description: "Learn how to install, list, and remove Python packages using pip, understand PyPI, and avoid the most common package management mistakes."
+icon: "cube"
+---
+
+One of Python's greatest strengths is its enormous ecosystem of packages. Instead of writing everything from scratch, you can install code that thousands of other developers have already written, tested, and shared. This is how you build AI applications in days rather than months.
+
+## Standing on the shoulders of giants
+
+**Packages** are collections of Python code that solve specific problems:
+
+- **requests** — download web pages and data
+- **pandas** — work with spreadsheets and data tables
+- **numpy** — fast mathematical operations
+- **openai** — connect to AI models
+- **beautifulsoup4** — extract data from websites
+
+Each package is like a specialized toolbox for a particular job. You install it once and import it into any Python file that needs it.
+
+## Meet pip
+
+**pip** (Pip Installs Packages) is Python's built-in package manager. It:
+- Downloads packages from the internet
+- Installs them into your virtual environment
+- Manages versions and all dependencies automatically
+
+<Note>
+  pip comes bundled with Python, so you already have it. When you activated your virtual environment, you got your own isolated copy of pip inside it.
+</Note>
+
+## Your first package installation
+
+Most of the time VS Code handles things automatically, but installing packages requires typing a command in the terminal. Here is how.
+
+### Open the terminal
+
+- **Keyboard shortcut**: `` Ctrl + ` `` (Windows/Linux) or `` Cmd + ` `` (macOS)
+- **Menu**: View → Terminal
+
+When the terminal opens, you should see:
+
+```bash
+(.venv) PS C:\...\python-for-ai>
+```
+
+That `(.venv)` prefix confirms your virtual environment is active. Any packages you install will go into your project's `.venv` folder — not your system Python.
+
+### Install your first package
+
+Let's install the `requests` package:
+
+```bash
+pip install requests
+```
+
+Type the command and press **Enter**. You will see output like:
+
+```
+Collecting requests
+  Downloading requests-2.31.0-py3-none-any.whl (62 kB)
+Installing collected packages: requests
+Successfully installed requests-2.31.0
+```
+
+### What just happened?
+
+No magic here. When you ran `pip install requests`, pip:
+
+1. **Connected to PyPI** — the Python Package Index at pypi.org, a huge website where developers share their code
+2. **Downloaded the requests package** — just a collection of Python files that someone else wrote
+3. **Saved them in your `.venv` folder** — specifically at `.venv/lib/python3.x/site-packages/requests/`
+
+That's it. You downloaded someone else's Python code and saved it where Python can find it. Now you can use it as if you wrote it yourself.
+
+<Tip>
+  Want to see the actual files? Browse to `.venv/lib/python3.x/site-packages/requests/` in your project. It is just regular Python files.
+</Tip>
+
+## Using an installed package
+
+Now you can import and use `requests` in your Python code:
+
+```python
+import requests
+
+# Download a web page
+response = requests.get("https://api.github.com")
+print(response.status_code)  # Should print 200
+```
+
+Without `requests`, making an HTTP request would require dozens of lines of low-level code. With it, it is two lines.
+
+## See what's installed
+
+To check which packages are in your current environment:
+
+```bash
+pip list
+```
+
+Example output:
+
+```
+Package            Version
+------------------ --------
+certifi           2024.2.2
+charset-normalizer 3.3.2
+idna              3.6
+pip               24.0
+requests          2.31.0
+urllib3           2.2.0
+```
+
+Notice that installing `requests` also installed several other packages (`urllib3`, `certifi`, etc.) — those are **dependencies** that `requests` needs to work. pip resolves and installs them automatically.
+
+## Install specific versions
+
+Sometimes you need a particular version of a package:
+
+```bash
+# Install an exact version
+pip install requests==2.30.0
+
+# Install a minimum version
+pip install requests>=2.28.0
+
+# Install a compatible version
+pip install requests~=2.31.0
+```
+
+## Uninstall packages
+
+If you no longer need a package:
+
+```bash
+pip uninstall requests
+```
+
+pip will ask for confirmation before removing it.
+
+## Where packages come from
+
+pip downloads packages from [PyPI](https://pypi.org/) — the Python Package Index — which hosts over 500,000 packages. Anyone can publish a package there, which is why Python has a tool for virtually everything.
+
+## Common issues
+
+<AccordionGroup>
+  <Accordion title="pip: command not found" icon="circle-exclamation">
+    Your virtual environment is probably not active:
+
+    1. Check for `(.venv)` in your terminal prompt
+    2. If it is missing, activate the environment using VS Code's **Python: Select Interpreter** command
+    3. Or activate manually from the terminal (see the Virtual Environments page)
+  </Accordion>
+
+  <Accordion title="Permission denied" icon="lock">
+    You are probably trying to install into the system Python instead of your virtual environment:
+
+    - Make sure `(.venv)` appears in your terminal prompt before installing
+    - **Never use `sudo pip install`** — always install inside a virtual environment
+  </Accordion>
+
+  <Accordion title="Package not found" icon="ban">
+    The package name you typed may differ from the official name on PyPI:
+
+    - Search for the exact name at [pypi.org](https://pypi.org)
+    - Example: "Beautiful Soup" is `beautifulsoup4`
+    - Example: "OpenAI" is simply `openai` (all lowercase)
+  </Accordion>
+</AccordionGroup>
+
+## Ready for interactive Python
+
+Now that you understand packages, let's install the tools you need for interactive Python mode — the most productive way to develop AI applications.
+
+<Card
+  title="Interactive Python"
+  icon="sparkles"
+  href="/getting-started/interactive-python"
+>
+  Learn the fastest and most enjoyable way to write Python code.
+</Card>

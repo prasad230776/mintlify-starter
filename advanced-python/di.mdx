@@ -1,0 +1,199 @@
+---
+title: "Dependency Injection: Loose Coupling in Python"
+sidebarTitle: "Dependency Injection"
+description: "Understand the Dependency Injection pattern, why it reduces coupling, and how FastAPI automates dependency resolution with its Depends system."
+---
+
+Building software that is easy to test, extend, and maintain requires keeping your components loosely coupled. **Dependency Injection (DI)** is the design pattern that makes this possible. Instead of an object creating its own dependencies, those dependencies are *supplied from outside*. This page explains the pattern from first principles and shows how FastAPI automates it.
+
+---
+
+## What Is a Dependency?
+
+A **dependency** is any object that another object needs to do its work. Common examples include:
+
+- Database connections
+- Repository / data-access objects
+- Loggers
+- Email services
+- Configuration objects
+
+---
+
+## Without Dependency Injection
+
+When an object creates its own dependencies, the components are **tightly coupled**:
+
+```python
+class Engine:
+    pass
+
+class Car:
+    def __init__(self):
+        self.engine = Engine()      # Tight coupling — Car creates its own Engine
+```
+
+**Problems:**
+- `Car` is permanently bound to `Engine`. You cannot swap it out.
+- Unit-testing `Car` in isolation is impossible without also constructing a real `Engine`.
+- Changing `Engine`'s constructor signature forces changes to `Car`.
+
+---
+
+## With Dependency Injection
+
+Supply the dependency from outside — the object only *uses* it:
+
+```python
+class Engine:
+    pass
+
+class Car:
+    def __init__(self, engine):
+        self.engine = engine        # Loose coupling — Engine is injected
+
+# Caller is responsible for constructing and providing the dependency
+engine = Engine()
+car = Car(engine)
+```
+
+Now you can pass any object that behaves like an `Engine` — including a mock — without touching `Car`.
+
+---
+
+## Real-World Example: Repository and Service
+
+<Tabs>
+  <Tab title="Without DI (tightly coupled)">
+    ```python
+    class StudentRepository:
+        def get_all(self):
+            return ["Alice", "Bob"]
+
+    class StudentService:
+        def __init__(self):
+            self.repo = StudentRepository()  # Hard-wired dependency
+
+        def list_students(self):
+            return self.repo.get_all()
+    ```
+  </Tab>
+  <Tab title="With DI (loosely coupled)">
+    ```python
+    class StudentRepository:
+        def get_all(self):
+            return ["Alice", "Bob"]
+
+    class StudentService:
+        def __init__(self, repository):
+            self.repo = repository           # Injected from outside
+
+        def list_students(self):
+            return self.repo.get_all()
+
+    # Normal usage
+    repo = StudentRepository()
+    service = StudentService(repo)
+    print(service.list_students())
+
+    # Test usage — swap the real repo for a mock without any changes to StudentService
+    service = StudentService(MockStudentRepository())
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Types of Dependency Injection
+
+<AccordionGroup>
+  <Accordion title="Constructor Injection (Most Common)">
+    Dependencies are passed as constructor parameters. This makes required dependencies visible and the class easy to test.
+
+    ```python
+    class UserService:
+        def __init__(self, database):
+            self.database = database
+    ```
+  </Accordion>
+  <Accordion title="Setter Injection">
+    Dependencies are provided after construction through a method call:
+
+    ```python
+    service.set_database(database)
+    ```
+  </Accordion>
+  <Accordion title="Method Injection">
+    The dependency is passed directly to the method that needs it:
+
+    ```python
+    service.get_user(database)
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Benefits of Dependency Injection
+
+| Benefit | Why it matters |
+|---------|---------------|
+| **Loose coupling** | Components depend on abstractions, not concrete implementations |
+| **Easier testing** | Swap real dependencies for mocks or stubs in tests |
+| **Better maintainability** | Changing one component doesn't ripple into others |
+| **Replaceability** | Swap out a database, logger, or service without touching dependent code |
+| **Reusability** | Generic components work with any compatible dependency |
+
+---
+
+## FastAPI Dependency Injection
+
+FastAPI automates dependency injection through its `Depends()` mechanism. You declare what a route needs, and FastAPI constructs and injects it automatically:
+
+```python
+from fastapi import Depends
+
+def get_repository():
+    return StudentRepository()
+
+@app.get("/students")
+def get_students(
+    repo = Depends(get_repository)
+):
+    return repo.get_all()
+```
+
+For more complex dependency trees, FastAPI resolves the entire chain automatically:
+
+```python
+def get_repository():
+    return StudentRepository()
+
+def get_service(
+    repo = Depends(get_repository)
+):
+    return StudentService(repo)
+
+@app.get("/students")
+def get_students(
+    service = Depends(get_service)
+):
+    return service.list_students()
+```
+
+FastAPI calls `get_repository()`, passes the result to `get_service()`, and passes that result to your route function — all automatically, every request.
+
+<Tip>
+  FastAPI's `Depends` also works with generator functions (using `yield`), which lets you open a database session before the request and close it afterwards — a practical application of the context manager pattern you learned earlier.
+</Tip>
+
+---
+
+## Summary
+
+Dependency Injection is a technique where:
+
+- Objects **receive** their dependencies rather than creating them.
+- Components remain **loosely coupled** and are easy to replace.
+- Testing becomes simpler because real dependencies can be swapped for fakes.
+- Frameworks like **FastAPI**, **Spring Boot**, and **ASP.NET Core** automate the wiring process so you only describe *what* you need, not *how* to construct it.

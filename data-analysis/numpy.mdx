@@ -1,0 +1,563 @@
+---
+title: "NumPy — Numerical Computing for Python AI Development"
+sidebarTitle: "NumPy"
+description: "Master NumPy arrays, vectorization, broadcasting, slicing, reshaping, aggregation, and mathematical operations for AI and data science work."
+---
+
+NumPy (Numerical Python) is a powerful open-source Python library for numerical computing and scientific data processing. It provides a high-performance N-dimensional array (`ndarray`) object along with a rich collection of mathematical functions to perform operations efficiently on large datasets.
+
+Unlike Python lists, NumPy arrays are stored in **contiguous memory** and contain elements of the **same data type**, making them significantly faster and more memory-efficient for numerical computations. NumPy forms the foundation of many popular libraries including Pandas, Matplotlib, SciPy, Scikit-learn, TensorFlow, and PyTorch.
+
+## Learning Approach
+
+Before diving into code, keep three principles in mind:
+
+- **Focus on capabilities, not memorization.** Understand what operations NumPy supports and refer to the official documentation when writing code. There is no need to memorize every syntax detail.
+- **Code in parallel.** Open tutorials and the documentation side-by-side with your environment. Write the code yourself to build muscle memory.
+- **Build projects.** The best way to internalize syntax is to work on end-to-end projects where you use the same NumPy commands repeatedly in context.
+
+## Installation and Import
+
+```bash
+pip install numpy
+```
+
+```python
+import numpy as np
+```
+
+<Note>
+  Always import NumPy as `np`. This is a universal convention used across all data science and ML codebases.
+</Note>
+
+---
+
+## Why NumPy Arrays?
+
+At the core of NumPy is the **NDArray** (N-Dimensional Array). Standard Python lists have significant performance bottlenecks when handling large-scale data.
+
+<Tabs>
+  <Tab title="Homogeneity">
+    Python lists can hold heterogeneous types (int, str, float mixed together). NumPy arrays are **homogeneous** — all elements share the exact same data type. This predictability is what enables fast, compiled operations.
+  </Tab>
+  <Tab title="C-Speed Execution">
+    NumPy operations execute at near-C speed. NumPy relies on optimized, precompiled C code under the hood — saving the interpreter's overhead and storing elements in contiguous memory blocks. You get the simplicity of Python with the speed of C.
+  </Tab>
+  <Tab title="Vectorization">
+    **Vectorization** means writing mathematical operations (like `C = A * B`) instead of explicit Python loops. Looping is implicitly offloaded to precompiled C code, making operations incredibly efficient and your code more readable.
+  </Tab>
+</Tabs>
+
+---
+
+## Creating Arrays
+
+### From a Python List
+
+```python
+# Creating a 1D Array (Vector)
+a = np.array([1, 2, 3])
+print(a)  # Output: [1 2 3]
+```
+
+### Zeros and Ones
+
+```python
+# 1D array of zeros
+zeros_1d = np.zeros(3)       # [0. 0. 0.]
+
+# 2D array of zeros (2 rows, 3 columns)
+zeros_2d = np.zeros((2, 3))
+
+# 3D array of ones (6 blocks, 3 rows, 4 columns)
+ones_3d = np.ones((6, 3, 4))
+```
+
+<Warning>
+  Do not pass multi-dimensional shapes as flat arguments: `np.zeros(2, 3)` will raise an error. Always wrap the shape in a tuple: `np.zeros((2, 3))`.
+</Warning>
+
+### Empty Array
+
+`np.empty` allocates memory without initializing values. It is faster than `np.zeros` because it skips the initialization step — useful when you plan to fill every element immediately.
+
+```python
+# Allocating a 3x8 uninitialized array
+empty_arr = np.empty((3, 8))
+```
+
+### Range Creation — `np.arange`
+
+```python
+# Single argument: stop value (creates 0 to 5)
+a = np.arange(6)          # [0, 1, 2, 3, 4, 5]
+
+# Three arguments: start, stop, step
+b = np.arange(2, 10, 2)   # [2, 4, 6, 8] (10 is not included)
+
+# Supports floating-point steps
+c = np.arange(2, 4, 0.5)  # [2.0, 2.5, 3.0, 3.5]
+```
+
+### Evenly Spaced Values — `np.linspace`
+
+Instead of specifying a step size, you specify the exact *number of elements* you want.
+
+```python
+# Generate 5 equally spaced values between 1 and 10
+linspace_arr = np.linspace(1, 10, 5)
+# Output: [1. 3.25 5.5 7.75 10.]
+
+# Generate as integers
+linspace_int = np.linspace(1, 10, 5, dtype=np.int64)
+```
+
+### Random Number Generation
+
+```python
+# Initialize the default random number generator
+rng = np.random.default_rng()
+
+# Generate a 3x2 array of random integers between 2 (inclusive) and 9 (exclusive)
+random_ints = rng.integers(2, 9, size=(3, 2))
+```
+
+---
+
+## Array Properties
+
+Knowing your array's properties is essential for debugging structural errors and matching dimensional shapes in ML pipelines.
+
+| Property     | Attribute  | Description                                    | Example            |
+|--------------|------------|------------------------------------------------|--------------------|
+| Dimensions   | `a.ndim`   | Number of axes                                 | 1D: `1`, 2D: `2`  |
+| Shape        | `a.shape`  | Tuple of elements along each axis              | `(rows, columns)` |
+| Size         | `a.size`   | Total number of elements (product of shape)    | Shape `(2,4)`: `8` |
+| Data Type    | `a.dtype`  | Homogeneous element type                       | `int64`, `float64` |
+
+---
+
+## Indexing and Slicing
+
+NumPy uses **zero-based indexing**. Negative indexes count from the end.
+
+### Modifying Elements
+
+```python
+a = np.array([10, 20, 30, 40])
+a[3] = 13  # Modifies index 3
+# Array is now: [10, 20, 30, 13]
+```
+
+### 1D Slicing
+
+```python
+arr = np.array([12, 89, 45, 67, 23])
+
+print(arr[:2])   # [12 89]        — up to (excluding) index 2
+print(arr[3:])   # [67 23]        — from index 3 to end
+print(arr[:-2])  # [12 89 45]     — everything except the last 2
+```
+
+### 2D Array Slicing
+
+For a two-dimensional array, use `arr[row_slice, column_slice]`:
+
+```python
+matrix = np.array([
+    [10, 11, 12, 13],
+    [20, 21, 22, 23],
+    [30, 31, 32, 33],
+    [40, 41, 42, 43]
+])
+
+# Specific row
+print(matrix[1, :])       # [20 21 22 23]
+
+# Specific column
+print(matrix[:, 2])       # [12 22 32 42]
+
+# Sub-grid (middle 2x2 section)
+print(matrix[1:3, 1:3])
+# [[21 22]
+#  [31 32]]
+
+# Rows 0-2, last column only
+print(matrix[0:3, -1])    # [13 23 33]
+
+# Every second row and column
+print(matrix[::2, ::2])
+# [[10 12]
+#  [30 32]]
+```
+
+### Conditional (Boolean) Slicing
+
+Boolean slicing is one of NumPy's most powerful features — you filter elements using logical conditions.
+
+```python
+a = np.array([3, 75, 6, 84, 2])
+
+# Step 1: Generate a boolean mask
+mask = a < 7   # [True, False, True, False, True]
+
+# Step 2: Filter using the mask
+filtered_values = a[mask]   # [3, 6, 2]
+```
+
+For multiple conditions, wrap each condition in parentheses and use bitwise operators:
+
+```python
+# Values less than 7 OR greater than 74
+filtered_multi = a[(a < 7) | (a > 74)]   # [3, 75, 6, 84, 2]
+```
+
+<Note>
+  Use `&` for AND and `|` for OR when combining boolean conditions on NumPy arrays. Python's `and` / `or` keywords do not work element-wise on arrays.
+</Note>
+
+---
+
+## Array Manipulation
+
+### Reshaping
+
+Change the shape without changing the data. The total number of elements must stay the same.
+
+```python
+a = np.arange(6)  # [0, 1, 2, 3, 4, 5]
+
+reshaped_3x2 = a.reshape(3, 2)
+```
+
+Control how elements are read during reshape:
+
+```python
+arr = np.array([[0, 1], [2, 3], [4, 5]])
+
+# Row-major order (default): fills row by row
+print(np.reshape(arr, (2, 3), order='C'))
+# [[0 1 2]
+#  [3 4 5]]
+
+# Column-major order: fills column by column
+print(np.reshape(arr, (2, 3), order='F'))
+# [[0 2 4]
+#  [1 3 5]]
+```
+
+### Flattening
+
+<Tabs>
+  <Tab title="ravel (view)">
+    Returns a flattened **view** of the original array. Changes to the ravelled array affect the original.
+
+    ```python
+    parent = np.array([[1, 2], [3, 4]])
+    rav = parent.ravel()
+    rav[0] = 99
+    print(parent[0, 0])   # 99 — parent was modified!
+    ```
+  </Tab>
+  <Tab title="flatten (copy)">
+    Returns a completely **new** 1D copy. Changes do not affect the original.
+
+    ```python
+    parent = np.array([[1, 2], [3, 4]])
+    flat = parent.flatten()
+    flat[1] = 88
+    print(parent[0, 1])   # 2 — parent unchanged
+    ```
+  </Tab>
+</Tabs>
+
+### Transposing
+
+```python
+# Access via .T attribute or .transpose() method
+arr.T
+```
+
+Transposing swaps row indices with column indices. Transposing twice returns the original structure.
+
+### Flipping (Reversing)
+
+```python
+np.flip(arr)           # Flip all axes
+np.flip(arr, axis=0)   # Flip vertically (reverse rows)
+np.flip(arr, axis=1)   # Flip horizontally (reverse columns)
+```
+
+---
+
+## Combining and Splitting Arrays
+
+### Concatenation
+
+```python
+x = np.array([[1, 2], [3, 4]])
+y = np.array([[5, 6]])
+
+# Vertical concatenation (axis=0)
+z = np.concatenate((x, y), axis=0)
+```
+
+### Stacking
+
+```python
+# Vertical stacking — stack rows on top
+v_stacked = np.vstack((a, b))
+
+# Horizontal stacking — stack columns side by side
+h_stacked = np.hstack((a, b))
+```
+
+### Horizontal Splitting
+
+```python
+# Split into 3 equal arrays
+part1, part2, part3 = np.hsplit(x, 3)
+
+# Split at specific column boundaries
+split_a, split_b, split_c = np.hsplit(x, [3, 4])
+```
+
+---
+
+## Sorting and Copying
+
+```python
+arr = np.array([30, 10, 20])
+
+# Returns a sorted copy
+sorted_arr = np.sort(arr)
+
+# Returns the indices that would sort the array
+indices = np.argsort(arr)   # [1, 2, 0]
+```
+
+### Views vs. Copies
+
+```python
+# Views: slicing returns a view — modifying it changes the original
+original = np.array([1, 2, 3, 4, 5])
+view = original[1:3]
+view[0] = 99              # original is also changed
+
+# Deep copy: allocates separate memory
+copy = original.copy()
+copy[0] = 0               # original is NOT affected
+```
+
+<Warning>
+  Always use `.copy()` when you need an independent array. If you slice and modify without `.copy()`, you will accidentally change the original data — a common source of hard-to-find bugs.
+</Warning>
+
+---
+
+## Aggregate Functions
+
+Aggregations can collapse the entire array or be computed along a specific dimension using the `axis` parameter.
+
+```python
+a = np.array([[1, 2, 3],
+              [4, 5, 6],
+              [7, 8, 9]])
+
+# Entire matrix
+print(a.sum())           # 45
+
+# Sum down each column (axis=0)
+print(a.sum(axis=0))     # [12, 15, 18]
+
+# Sum across each row (axis=1)
+print(a.sum(axis=1))     # [6, 15, 24]
+
+# Min of each row
+print(a.min(axis=1))     # [1, 4, 7]
+
+# Max of each column
+print(a.max(axis=0))     # [7, 8, 9]
+
+# Mean of each row
+print(a.mean(axis=1))    # [2., 5., 8.]
+
+# Standard deviation of entire array
+print(a.std())
+```
+
+---
+
+## Vector Operations
+
+NumPy allows mathematical operations on **entire arrays at once** — no loops required.
+
+<CodeGroup>
+```python Addition
+import numpy as np
+
+a = np.array([10, 20, 30, 40])
+b = np.array([1, 2, 3, 4])
+
+result = a + b
+print(result)   # [11 22 33 44]
+```
+
+```python Multiplication
+import numpy as np
+
+prices    = np.array([100, 200, 300])
+discount  = np.array([0.9, 0.8, 0.75])
+
+final_price = prices * discount
+print(final_price)   # [ 90. 160. 225.]
+```
+
+```python Scalar Operations
+import numpy as np
+
+a = np.array([10, 20, 30])
+
+print(a + 5)    # [15 25 35]
+print(a * 2)    # [20 40 60]
+print(a / 10)   # [1. 2. 3.]
+```
+
+```python Math Functions
+import numpy as np
+
+a      = np.array([1, 4, 9, 16])
+angles = np.array([0, np.pi/2, np.pi])
+
+print(np.sqrt(a))        # [1. 2. 3. 4.]
+print(np.sin(angles))    # [0. 1. 0.]
+print(np.cos(angles))    # [ 1.  0. -1.]
+print(np.array([2, 3, 4]) ** 2)   # [ 4  9 16]
+```
+</CodeGroup>
+
+### Real-World Example — Salary Increment
+
+```python
+import numpy as np
+
+salary = np.array([25000, 30000, 40000])
+
+new_salary = salary + 5000
+
+print(new_salary)   # [30000 35000 45000]
+```
+
+The increment is automatically applied to every employee in a single statement — no loop needed.
+
+---
+
+## Broadcasting
+
+**Broadcasting** is NumPy's ability to perform arithmetic on arrays of **different shapes** without explicitly copying data. NumPy virtually expands the smaller array to match the larger one.
+
+### Broadcasting Rules
+
+NumPy compares dimensions **from right to left**. Two dimensions are compatible if they are equal or one of them is `1`.
+
+<Tabs>
+  <Tab title="Scalar Broadcasting">
+    ```python
+    a = np.array([10, 20, 30])
+    print(a + 5)    # [15 25 35]
+    ```
+
+    Internally NumPy behaves as if it created `[5, 5, 5]` — but no copy is actually made.
+  </Tab>
+  <Tab title="Row Vector on Matrix">
+    ```python
+    matrix = np.array([[10, 20, 30],
+                       [40, 50, 60]])
+    row = np.array([1, 2, 3])
+
+    print(matrix + row)
+    # [[11 22 33]
+    #  [41 52 63]]
+    ```
+  </Tab>
+  <Tab title="Column Vector on Matrix">
+    ```python
+    matrix = np.array([[10, 20, 30],
+                       [40, 50, 60]])
+    column = np.array([[1],
+                       [2]])
+
+    print(matrix + column)
+    # [[11 21 31]
+    #  [42 52 62]]
+    ```
+  </Tab>
+  <Tab title="Broadcasting Failure">
+    ```python
+    a = np.array([[1, 2, 3],
+                  [4, 5, 6]])
+    b = np.array([1, 2])
+
+    print(a + b)
+    # ValueError: operands could not be broadcast together
+    # Shapes: (2, 3) vs (2,) — last dimensions 3 ≠ 2
+    ```
+  </Tab>
+</Tabs>
+
+### Broadcasting Compatibility Table
+
+| Array Shape 1 | Array Shape 2 | Compatible? | Reason |
+|---------------|---------------|:-----------:|--------|
+| `(3,)` | Scalar | ✔ | Scalar expands to match |
+| `(2,3)` | `(3,)` | ✔ | Row vector expands across rows |
+| `(2,3)` | `(2,1)` | ✔ | Column vector expands across columns |
+| `(4,1)` | `(1,5)` | ✔ | Both dimensions can expand |
+| `(2,3)` | `(2,)` | ✘ | Last dimensions 3 ≠ 2 |
+
+### Real-World Example — Temperature Conversion
+
+```python
+import numpy as np
+
+celsius = np.array([0, 20, 30, 40])
+
+fahrenheit = celsius * 9/5 + 32
+
+print(fahrenheit)   # [32. 68. 86. 104.]
+```
+
+---
+
+## Broadcasting and Vectorization Together
+
+Students often think broadcasting and vectorization are the same concept. They are not — they work **together** as two distinct steps.
+
+| Broadcasting | Vectorization |
+|--------------|---------------|
+| Makes arrays of different shapes compatible | Performs element-wise operations on those arrays |
+| Handles shape matching | Handles computation |
+| Logically expands smaller arrays (no memory copy) | Performs fast arithmetic via precompiled C code |
+| Occurs conceptually before computation | Executes the actual calculation |
+
+```python
+import numpy as np
+
+A = np.array([[10, 20, 30],
+              [40, 50, 60]])
+B = np.array([1, 2, 3])
+
+C = A + B
+
+print(C)
+# [[11 22 33]
+#  [41 52 63]]
+```
+
+**Step 1 — Broadcasting:** `B` has shape `(3,)`, `A` has shape `(2, 3)`. The last dimensions match, so NumPy logically treats `B` as if it were `[[1,2,3],[1,2,3]]`.
+
+**Step 2 — Vectorization:** NumPy adds every corresponding pair of elements simultaneously using precompiled C code.
+
+<Tip>
+  **Easy to remember:** Broadcasting *prepares* the shapes → Vectorization *performs* the computation.
+</Tip>

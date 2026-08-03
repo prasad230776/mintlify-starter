@@ -1,0 +1,256 @@
+---
+title: "Advanced SQL — Normalization, ACID, and Window Functions"
+sidebarTitle: "Advanced SQL"
+description: "Understand database normalization forms, ACID transaction properties, and window functions including ROW_NUMBER, RANK, and PARTITION BY."
+---
+
+With the fundamentals of querying and joining data under your belt, this chapter dives into three concepts that separate a solid SQL foundation from genuine database expertise: **normalization** (designing clean schemas), **ACID properties** (understanding what makes transactions reliable), and **window functions** (performing calculations that GROUP BY cannot).
+
+## Database Normalization
+
+**Normalization** is the process of organizing a database to reduce **redundancy** and improve **data consistency**. Rather than storing the same information in multiple places, you break data into focused tables and link them with keys.
+
+### Benefits of Normalization
+
+- Reduces duplicate data across tables
+- Improves data consistency — update one place, not many
+- Saves storage space
+- Simplifies UPDATE and DELETE operations
+- Makes the database easier to maintain over time
+
+### Normal Forms
+
+Normalization is applied in stages called **Normal Forms**. Each form builds on the previous one.
+
+<Tabs>
+  <Tab title="First Normal Form (1NF)">
+    A table is in **1NF** when:
+    - Every column contains a single (atomic) value
+    - No repeating groups exist
+    - Every row is unique
+
+    **Not in 1NF** — the Subjects column holds multiple values:
+
+    | Student | Subjects     |
+    |---------|--------------|
+    | Rahul   | Python, SQL  |
+
+    **In 1NF** — one subject per row:
+
+    | Student | Subject |
+    |---------|---------|
+    | Rahul   | Python  |
+    | Rahul   | SQL     |
+
+    <AccordionGroup>
+      <Accordion title="Practice: Why is the first table not in 1NF?">
+        The `Subjects` column contains multiple values separated by a comma. Every column must contain only a single, atomic value. Storing `Python, SQL` in one cell violates the atomicity rule.
+      </Accordion>
+    </AccordionGroup>
+  </Tab>
+  <Tab title="Second Normal Form (2NF)">
+    A table is in **2NF** when:
+    - It is already in **1NF**
+    - Every non-key column depends on the **entire** primary key (no partial dependencies)
+
+    This rule mainly applies to tables with **composite primary keys** (primary keys made up of two or more columns). If a column depends on only part of the composite key, it should be moved to a separate table.
+
+    <AccordionGroup>
+      <Accordion title="Practice: When is 2NF mainly applicable?">
+        When a table has a **composite primary key**. If a column depends on only one part of that composite key (a partial dependency), the table is not in 2NF.
+      </Accordion>
+    </AccordionGroup>
+  </Tab>
+  <Tab title="Third Normal Form (3NF)">
+    A table is in **3NF** when:
+    - It is already in **2NF**
+    - No non-key column depends on another non-key column (no transitive dependencies)
+
+    **Example of a transitive dependency:**
+
+    Instead of storing the manager name inside the Employee table (where it depends on `department_id`, not on `employee_id`):
+
+    | Employee | Department | Manager   |
+    |----------|------------|-----------|
+    | Rahul    | Engineering| Suresh    |
+
+    Move manager details to the **Department** table. Now `Manager` depends on `department_id` (which is where it logically belongs).
+
+    <AccordionGroup>
+      <Accordion title="Practice: What problem does 3NF solve?">
+        3NF removes **transitive dependencies** — situations where one non-key column depends on another non-key column rather than directly on the primary key. This prevents update anomalies where changing a manager's name would require updating every employee row.
+      </Accordion>
+    </AccordionGroup>
+  </Tab>
+</Tabs>
+
+---
+
+## ACID Properties
+
+ACID is an acronym for four properties that guarantee database transactions are **reliable and consistent**, even when errors, crashes, or concurrent users are involved.
+
+| Property        | Description |
+|-----------------|-------------|
+| **Atomicity**   | Either the entire transaction succeeds or the entire transaction is rolled back. There is no partial success. |
+| **Consistency** | A transaction moves the database from one valid state to another valid state, never leaving it in an inconsistent state. |
+| **Isolation**   | Concurrent transactions do not interfere with each other. Each transaction behaves as if it runs alone. |
+| **Durability**  | Once a transaction is committed, its changes are permanently saved — even if the system crashes immediately after. |
+
+### Real-World Example: Bank Transfer
+
+Consider transferring ₹500 from Account A to Account B:
+
+```text
+Step 1: Debit  ₹500 from Account A
+Step 2: Credit ₹500 to Account B
+```
+
+If the system crashes between Step 1 and Step 2:
+
+- **Without ACID:** Account A is debited but Account B is never credited — ₹500 disappears.
+- **With ACID (Atomicity):** The entire transaction is rolled back. Account A is restored to its original balance. The money is never lost.
+
+<AccordionGroup>
+  <Accordion title="Practice: Which ACID property ensures committed data is permanently saved?">
+    **Durability**
+
+    Once you execute `COMMIT`, the data is written to persistent storage. Even a power failure immediately after the commit will not cause data loss — the database will restore the committed state on restart.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Window Functions
+
+Window functions perform calculations across a set of related rows **without collapsing them into a single row**. Unlike `GROUP BY`, every individual row remains visible in the result — you just get an additional calculated column alongside.
+
+<Note>
+  The key difference: `GROUP BY` reduces many rows to one row per group. Window functions add a calculated value to every row while keeping all rows intact.
+</Note>
+
+### GROUP BY vs. Window Functions
+
+| `GROUP BY` | Window Function |
+|------------|-----------------|
+| Combines rows into groups | Keeps all rows individually |
+| Returns one row per group | Returns every row |
+| Uses aggregate functions | Uses `OVER()` clause |
+
+---
+
+### ROW_NUMBER()
+
+Assigns a unique sequential integer to each row based on the ordering you specify.
+
+```sql
+SELECT
+    employee_name,
+    salary,
+    ROW_NUMBER() OVER(ORDER BY salary DESC) AS row_num
+FROM employee;
+```
+
+Every row gets a unique number — even if two employees have identical salaries.
+
+---
+
+### RANK()
+
+Assigns the same rank to rows with equal values, then **skips** the next rank(s).
+
+```text
+1
+2
+2
+4  ← 3 is skipped because two rows tied at rank 2
+```
+
+```sql
+SELECT
+    employee_name,
+    salary,
+    RANK() OVER(ORDER BY salary DESC) AS rank
+FROM employee;
+```
+
+---
+
+### DENSE_RANK()
+
+Assigns the same rank to rows with equal values but **does not skip** the subsequent rank.
+
+```text
+1
+2
+2
+3  ← no gap; the next rank is 3
+```
+
+```sql
+SELECT
+    employee_name,
+    salary,
+    DENSE_RANK() OVER(ORDER BY salary DESC) AS dense_rank
+FROM employee;
+```
+
+<Tip>
+  Use `RANK()` when gaps in ranking are meaningful (e.g., competition standings). Use `DENSE_RANK()` when you want a continuous count of unique salary levels without gaps.
+</Tip>
+
+---
+
+### PARTITION BY
+
+`PARTITION BY` divides the rows into sub-groups (partitions) before the window function is applied — similar to how `GROUP BY` groups rows, except every row is still returned.
+
+The following query ranks employees **within each department** by salary, so each department's top earner gets rank 1.
+
+```sql
+SELECT
+    employee_name,
+    department_id,
+    salary,
+    ROW_NUMBER() OVER(
+        PARTITION BY department_id
+        ORDER BY salary DESC
+    ) AS rank
+FROM employee;
+```
+
+<AccordionGroup>
+  <Accordion title="Practice: What is the main advantage of a window function over GROUP BY?">
+    A window function performs calculations while **keeping every row** visible in the result. `GROUP BY` collapses multiple rows into a single summary row per group, losing the individual row details.
+
+    Window functions are essential when you need both the individual row data and an aggregate value (like rank or running total) in the same query output.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Summary
+
+This chapter introduced three important topics:
+
+<AccordionGroup>
+  <Accordion title="Database Normalization">
+    - **1NF** — Every column holds a single atomic value; no repeating groups
+    - **2NF** — No partial dependencies on composite primary keys
+    - **3NF** — No transitive dependencies between non-key columns
+  </Accordion>
+  <Accordion title="ACID Properties">
+    - **Atomicity** — All or nothing; partial transactions are rolled back
+    - **Consistency** — Database moves between valid states only
+    - **Isolation** — Concurrent transactions do not interfere
+    - **Durability** — Committed data survives crashes
+  </Accordion>
+  <Accordion title="Window Functions">
+    - **`ROW_NUMBER()`** — Unique sequential number per row
+    - **`RANK()`** — Tied rows share a rank; subsequent ranks are skipped
+    - **`DENSE_RANK()`** — Tied rows share a rank; no gaps in subsequent ranks
+    - **`PARTITION BY`** — Applies the window function within sub-groups of rows
+  </Accordion>
+</AccordionGroup>
+
+These concepts complete the essential SQL foundations covered in this course and prepare you for advanced topics such as indexes, views, stored procedures, triggers, and query optimization.

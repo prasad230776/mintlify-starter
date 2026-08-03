@@ -1,0 +1,179 @@
+---
+title: "Installing Python on Windows 10 and 11"
+sidebarTitle: "Windows Install"
+description: "Download the official Python installer, add Python to PATH, and verify your installation on Windows 10 or Windows 11."
+icon: "windows"
+---
+
+Installing Python on Windows takes just a few minutes using the official installer from python.org. The most common mistake is forgetting to tick the **Add to PATH** checkbox during installation — this guide will make sure you don't miss it.
+
+<Steps>
+  <Step title="Download the installer">
+    1. Go to [python.org/downloads](https://www.python.org/downloads/)
+    2. The site detects Windows automatically and shows the latest release
+    3. Click the download button to save the installer
+    4. Save the file to your Downloads folder
+
+    <Tip>
+      Always download Python from the official website to ensure it is secure and up-to-date.
+    </Tip>
+  </Step>
+
+  <Step title="Run the installer">
+    This is the most important step — pay close attention to step 2.
+
+    1. Find and run the downloaded installer
+    2. **Check ✓ "Add python.exe to PATH"** at the bottom of the first screen
+
+    <Warning>
+      If you miss the "Add to PATH" checkbox, Python will not work from the Terminal. This is the #1 installation mistake made by beginners.
+    </Warning>
+
+    3. Click **Install Now** (not "Customize installation" unless you know what you're doing)
+    4. If Windows asks "Do you want to allow this app to make changes?", click **Yes**
+    5. Wait for installation — it usually takes 1–2 minutes
+    6. Click **Close** when you see "Setup was successful"
+  </Step>
+
+  <Step title="Open the terminal">
+    1. Press `Windows + R`
+    2. Type `wt` and press **Enter** — this opens Windows Terminal
+    3. Alternatively, search "Terminal" in the Start menu
+
+    <Note>
+      Windows Terminal is the modern app that can run Command Prompt (cmd), PowerShell, or other shells. It is the recommended way to work with Python on Windows.
+    </Note>
+  </Step>
+
+  <Step title="Verify the installation">
+    In the terminal, run:
+
+    ```bash
+    python --version
+    ```
+
+    You should see the version number you just installed, for example:
+
+    ```
+    Python 3.13.5
+    ```
+
+    <Note>
+      On Windows you can usually use `python` (not `python3` like on Mac/Linux).
+    </Note>
+  </Step>
+
+  <Step title="Test Python interactively">
+    Start the Python REPL by typing:
+
+    ```bash
+    python
+    ```
+
+    You will see a prompt like:
+
+    ```
+    Python 3.13.5 (tags/v3.13.5:0fa1754, Jul 29 2025, 12:03:01) [MSC v.1935 64 bit (AMD64)] on win32
+    Type "help", "copyright", "credits" or "license" for more information.
+    >>>
+    ```
+
+    The `>>>` means Python is running. Try your first command:
+
+    ```python
+    print("Hello from Python!")
+    ```
+
+    Press **Enter** and you should see:
+
+    ```
+    Hello from Python!
+    ```
+
+    To exit Python, type `exit()` and press **Enter**, or press `Ctrl + Z` then **Enter**.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="'python' is not recognized" icon="circle-exclamation">
+    This means Python was not added to PATH.
+
+    **Quick fix** — try `py` instead of `python`:
+    ```bash
+    py --version
+    ```
+
+    **Solution 1 — Reinstall Python**:
+    1. Uninstall Python from **Settings → Apps**
+    2. Download and run the installer again
+    3. Check **"Add to PATH"** this time!
+
+    **Solution 2 — Add to PATH manually**:
+    1. Search "Environment Variables" in the Start menu
+    2. Click the "Environment Variables" button
+    3. Under "System variables", find and double-click **Path**
+    4. Click **New** and add these two paths:
+       ```
+       C:\Users\[YourName]\AppData\Local\Programs\Python\Python313
+       C:\Users\[YourName]\AppData\Local\Programs\Python\Python313\Scripts
+       ```
+    5. Replace `[YourName]` with your Windows username and `Python313` with your actual version folder
+    6. Click **OK** on all windows, then close and reopen Terminal
+  </Accordion>
+
+  <Accordion title="Permission denied" icon="lock">
+    **During installation** — right-click the installer and select **Run as administrator**.
+
+    **When running Python** — open Terminal as administrator by right-clicking Terminal and choosing **Run as administrator**.
+  </Accordion>
+
+  <Accordion title="Windows Defender blocking Python" icon="ban">
+    Windows may flag the installer:
+    1. When the warning appears, click **More info**
+    2. Click **Run anyway**
+    3. Or add the Python installation folder to Windows Defender exclusions via **Settings → Windows Security → Virus & threat protection → Add an exclusion**
+  </Accordion>
+
+  <Accordion title="Multiple Python versions" icon="code-branch">
+    Windows can have multiple Python versions installed side by side.
+
+    **See all installed versions**:
+    ```bash
+    py -0
+    ```
+
+    **Use a specific version**:
+    ```bash
+    py -3.13 --version
+    py -3.12 script.py
+    ```
+
+    **Set the default version** — create a `py.ini` file in your home folder:
+    ```ini
+    [defaults]
+    python=3.13
+    ```
+  </Accordion>
+
+  <Accordion title="Microsoft Store Python opens instead" icon="store">
+    If typing `python` opens the Microsoft Store:
+    1. Go to **Settings → Apps → Apps & features**
+    2. Click **App execution aliases**
+    3. Turn **OFF** the Python aliases
+    4. Use the python.org installer instead — the Store version has limitations for development
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+Python is installed and working on your Windows machine. Time to set up your code editor.
+
+<Card
+  title="Continue to VS Code Introduction"
+  icon="arrow-right"
+  href="/getting-started/vscode-introduction"
+>
+  Install and configure Visual Studio Code for Python development.
+</Card>

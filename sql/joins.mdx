@@ -1,0 +1,254 @@
+---
+title: "SQL JOINs — Combining Data Across Tables"
+sidebarTitle: "Joins"
+description: "Learn how INNER JOIN returns matched rows only and LEFT JOIN preserves all left-table rows, with practical employee and department examples."
+---
+
+In a well-designed relational database, related information is spread across multiple tables to avoid duplication. To get a complete picture — such as an employee's name *and* their department name — you combine those tables using a **JOIN**. This chapter walks you through how JOINs work and when to use each type.
+
+## Why Do You Need JOINs?
+
+Consider the `employee` table. It stores `department_id` but not the department name itself. If you run:
+
+```sql
+SELECT *
+FROM employee;
+```
+
+You get department IDs, not department names:
+
+| Employee ID | Employee Name | Salary | Department ID |
+|-------------|---------------|--------|---------------|
+| 101         | Rahul         | 65000  | 1             |
+| 102         | Anitha        | 55000  | 2             |
+| 103         | Kiran         | 72000  | 1             |
+| 104         | Sneha         | 50000  | 3             |
+| 105         | Ajay          | 80000  | NULL          |
+
+To see the actual department names, you need to combine the `employee` and `department` tables. That is exactly what a JOIN does.
+
+<Note>
+  Notice that **Ajay** has `NULL` as his department ID — he is not assigned to any department. This matters when you choose between INNER JOIN and LEFT JOIN.
+</Note>
+
+## Reference Tables
+
+**Department**
+
+| Department ID | Department Name |
+|---------------|-----------------|
+| 1             | Engineering     |
+| 2             | HR              |
+| 3             | Sales           |
+| 4             | Finance         |
+
+**Employee**
+
+| Employee ID | Employee Name | Salary | Department ID |
+|-------------|---------------|--------|---------------|
+| 101         | Rahul         | 65000  | 1             |
+| 102         | Anitha        | 55000  | 2             |
+| 103         | Kiran         | 72000  | 1             |
+| 104         | Sneha         | 50000  | 3             |
+| 105         | Ajay          | 80000  | NULL          |
+
+---
+
+## JOIN Syntax
+
+```sql
+SELECT columns
+FROM table1
+JOIN table2
+ON table1.common_column = table2.common_column;
+```
+
+- `JOIN` specifies which table to combine with
+- `ON` specifies the matching condition
+- The matching column is usually a **Primary Key** in one table and a **Foreign Key** in the other
+
+<AccordionGroup>
+  <Accordion title="Practice: Which clause specifies the matching condition between two tables?">
+    The `ON` clause specifies how two tables should be matched.
+
+    ```sql
+    ON employee.department_id = department.department_id
+    ```
+
+    This tells SQL to match each employee row to the department row whose `department_id` is the same.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## INNER JOIN
+
+An **INNER JOIN** returns **only the rows that have matching values in both tables**. If a record exists in one table but has no match in the other, it is excluded from the result.
+
+### Example 1 — Employee Names with Department Names
+
+```sql
+SELECT
+    e.employee_name,
+    d.department_name
+FROM employee e
+INNER JOIN department d
+ON e.department_id = d.department_id;
+```
+
+**Result:**
+
+| Employee | Department  |
+|----------|-------------|
+| Rahul    | Engineering |
+| Anitha   | HR          |
+| Kiran    | Engineering |
+| Sneha    | Sales       |
+
+<Note>
+  **Ajay** is not included in the result because his `department_id` is NULL — there is no matching row in the Department table, so INNER JOIN excludes him entirely.
+</Note>
+
+### Example 2 — Filter While Joining
+
+You can add a `WHERE` clause to an INNER JOIN to further narrow the results.
+
+```sql
+SELECT
+    e.employee_name,
+    e.salary,
+    d.department_name
+FROM employee e
+INNER JOIN department d
+ON e.department_id = d.department_id
+WHERE e.salary > 60000;
+```
+
+**Result:**
+
+| Employee | Salary | Department  |
+|----------|--------|-------------|
+| Rahul    | 65000  | Engineering |
+| Kiran    | 72000  | Engineering |
+
+<AccordionGroup>
+  <Accordion title="Practice: Display employee names with their department names">
+    ```sql
+    SELECT
+        e.employee_name,
+        d.department_name
+    FROM employee e
+    INNER JOIN department d
+    ON e.department_id = d.department_id;
+    ```
+  </Accordion>
+  <Accordion title="Practice: Display employees working in the HR department">
+    ```sql
+    SELECT
+        e.employee_name,
+        d.department_name
+    FROM employee e
+    INNER JOIN department d
+    ON e.department_id = d.department_id
+    WHERE d.department_name = 'HR';
+    ```
+  </Accordion>
+  <Accordion title="Practice: Display employees earning more than ₹70,000 with department names">
+    ```sql
+    SELECT
+        e.employee_name,
+        e.salary,
+        d.department_name
+    FROM employee e
+    INNER JOIN department d
+    ON e.department_id = d.department_id
+    WHERE e.salary > 70000;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## LEFT JOIN
+
+A **LEFT JOIN** returns **all rows from the left table** and the matching rows from the right table. If no match exists in the right table, SQL fills those columns with **NULL**.
+
+<Tip>
+  Think of LEFT JOIN as "give me every record from the left table, and attach whatever information you can find from the right table."
+</Tip>
+
+### Example 1 — All Employees Including Unassigned
+
+```sql
+SELECT
+    e.employee_name,
+    d.department_name
+FROM employee e
+LEFT JOIN department d
+ON e.department_id = d.department_id;
+```
+
+**Result:**
+
+| Employee | Department  |
+|----------|-------------|
+| Rahul    | Engineering |
+| Anitha   | HR          |
+| Kiran    | Engineering |
+| Sneha    | Sales       |
+| Ajay     | NULL        |
+
+**Ajay** appears in the result this time because LEFT JOIN includes every row from the left table (`employee`), even when there is no matching row in the right table (`department`).
+
+### Example 2 — Include Salary in the Output
+
+```sql
+SELECT
+    e.employee_name,
+    e.salary,
+    d.department_name
+FROM employee e
+LEFT JOIN department d
+ON e.department_id = d.department_id;
+```
+
+<AccordionGroup>
+  <Accordion title="Practice: Display all employees with their department names">
+    ```sql
+    SELECT
+        e.employee_name,
+        d.department_name
+    FROM employee e
+    LEFT JOIN department d
+    ON e.department_id = d.department_id;
+    ```
+  </Accordion>
+  <Accordion title="Practice: Find employees not assigned to any department">
+    ```sql
+    SELECT
+        employee_name
+    FROM employee
+    WHERE department_id IS NULL;
+    ```
+  </Accordion>
+  <Accordion title="Practice: How does LEFT JOIN differ from INNER JOIN?">
+    - **INNER JOIN** returns only rows where both tables have a matching value.
+    - **LEFT JOIN** returns all rows from the left table. If no match exists in the right table, those columns are filled with `NULL`.
+    - Use LEFT JOIN when you need to keep every record from your primary table, even if some records have incomplete data.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## INNER JOIN vs. LEFT JOIN — Side-by-Side
+
+| Aspect | INNER JOIN | LEFT JOIN |
+|--------|------------|-----------|
+| Rows returned | Only matched rows | All left-table rows |
+| Unmatched left rows | Excluded | Included (right columns = NULL) |
+| Use case | When both tables must have matching data | When some records may not have a match |
+| Ajay (NULL dept) | Not included | Included with NULL department |
+
+<Tip>
+  When you are unsure which JOIN to use, ask: "Do I want to lose rows that have no match?" If no, use LEFT JOIN. If yes, use INNER JOIN.
+</Tip>

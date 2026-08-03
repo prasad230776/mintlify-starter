@@ -1,0 +1,358 @@
+---
+title: "Introduction to Databases, DBMS, and SQL"
+sidebarTitle: "Introduction"
+description: "Learn what databases are, how a DBMS works, what SQL is, and how relational tables link together through keys and relationships."
+---
+
+Almost every modern application you use stores data somewhere. Whether it is a banking app, an e-commerce platform, a hospital management system, or a social media feed, all of them rely on databases to store and retrieve information efficiently. This chapter lays the conceptual groundwork you need before writing your first SQL query.
+
+## What is Data?
+
+**Data** is a collection of raw facts and figures. On its own, a single value carries very little meaning.
+
+Examples of raw data:
+- Rahul
+- 25
+- ₹50,000
+- Hyderabad
+
+<AccordionGroup>
+  <Accordion title="Practice: Which of the following is an example of data?">
+    **A.** Rahul &nbsp; **B.** 25 &nbsp; **C.** ₹50,000 &nbsp; **D.** All of the above
+
+    **Answer: D. All of the above**
+
+    Data represents raw facts and figures before they are processed into meaningful information.
+  </Accordion>
+</AccordionGroup>
+
+## What is Information?
+
+**Information** is processed and organized data that carries meaning. When you arrange raw values into a structured context, they become useful.
+
+| Employee ID | Name  | Salary |
+|-------------|-------|--------|
+| 101         | Rahul | 50000  |
+
+This table is meaningful because it describes a specific employee with a specific salary.
+
+<AccordionGroup>
+  <Accordion title="Practice: What is the difference between data and information?">
+    - **Data** consists of raw facts and figures — for example, the number `50000`.
+    - **Information** is processed data that has meaning — for example, "Rahul earns ₹50,000 per month."
+  </Accordion>
+</AccordionGroup>
+
+## What is a Database?
+
+A **database** is an organized collection of related data stored electronically so that it can be accessed, updated, and managed efficiently.
+
+Examples you encounter every day:
+- Student Management System
+- Banking System
+- Hospital Management System
+- Employee Management System
+- Library Management System
+
+### Why Do You Need a Database?
+
+Without databases, data would be stored in files or spreadsheets, making it difficult to:
+
+- Search large amounts of data quickly
+- Update records without errors
+- Prevent duplicate entries
+- Share data among multiple users simultaneously
+- Maintain data consistency across the entire system
+
+<AccordionGroup>
+  <Accordion title="Practice: Which of the following is an example of a database?">
+    **A.** Employee Records &nbsp; **B.** Calculator &nbsp; **C.** Keyboard &nbsp; **D.** Printer
+
+    **Answer: A. Employee Records**
+
+    A database stores related information such as employee details, customer records, hospital data, and so on.
+  </Accordion>
+</AccordionGroup>
+
+## What is a DBMS?
+
+A **Database Management System (DBMS)** is software that allows users and applications to create, store, retrieve, update, and delete data from a database.
+
+Popular examples include:
+
+<Tabs>
+  <Tab title="Relational (SQL)">
+    - **SQLite** — lightweight, file-based, zero configuration
+    - **MySQL** — widely used for web applications
+    - **PostgreSQL** — feature-rich, enterprise-grade
+    - **Oracle Database** — large enterprise systems
+    - **Microsoft SQL Server** — Windows-centric enterprise
+  </Tab>
+  <Tab title="NoSQL">
+    - **MongoDB** — document store
+    - **Redis** — key-value cache
+    - **Cassandra** — wide-column, distributed
+    - **Neo4j** — graph database
+  </Tab>
+</Tabs>
+
+### What a DBMS Does For You
+
+- Stores data persistently
+- Retrieves data quickly with queries
+- Updates and deletes records safely
+- Controls access for multiple concurrent users
+- Maintains security and permissions
+- Performs backup and recovery
+
+### Advantages Over File-Based Storage
+
+| Feature | Files/Spreadsheets | DBMS |
+|---|---|---|
+| Search speed | Slow on large data | Fast with indexes |
+| Duplicate data | Common | Controlled |
+| Multi-user access | Difficult | Built-in |
+| Data consistency | Hard to enforce | Enforced by schema |
+| Backup/recovery | Manual | Automated |
+
+<AccordionGroup>
+  <Accordion title="Practice: Which feature of a DBMS helps reduce duplicate data?">
+    **Reduced Data Redundancy**
+
+    A DBMS stores data in an organized manner and enforces constraints that avoid unnecessary duplication across tables.
+  </Accordion>
+</AccordionGroup>
+
+## Types of Databases
+
+Databases are broadly classified into two categories based on how they store and organize data.
+
+### Relational Databases (SQL)
+
+A **Relational Database** stores data in **tables** made up of rows and columns. Tables relate to each other through shared key columns.
+
+Best suited for:
+- Banking and finance
+- College and student management
+- Employee management
+- Inventory systems
+
+### NoSQL Databases
+
+**NoSQL databases** store data in formats other than tables — documents, key-value pairs, graphs, or wide columns.
+
+Best suited for:
+- Social media platforms
+- Chat applications
+- Big Data pipelines
+- IoT systems
+
+### SQL vs. NoSQL at a Glance
+
+| SQL | NoSQL |
+|-----|-------|
+| Stores data in tables | Stores as documents, key-value pairs, graphs, etc. |
+| Uses SQL as query language | Does not necessarily use SQL |
+| Fixed schema (structured) | Flexible schema (unstructured or semi-structured) |
+| Best for structured data | Best for unstructured or rapidly evolving data |
+
+<AccordionGroup>
+  <Accordion title="Practice: Which type of database stores data in tables?">
+    **Relational Database (SQL Database)**
+
+    Each table holds rows (records) and columns (fields), and tables relate to each other through primary and foreign keys.
+  </Accordion>
+</AccordionGroup>
+
+## What is SQL?
+
+**SQL (Structured Query Language)** is the standard language used to communicate with relational databases. Using SQL, you can:
+
+- Create tables and database structures
+- Insert new records
+- Retrieve data with filters and sorting
+- Update existing records
+- Delete records
+
+### Your First SQL Query
+
+```sql
+SELECT * FROM employee;
+```
+
+This single statement retrieves every column and every row from the `employee` table.
+
+<AccordionGroup>
+  <Accordion title="Practice: Which language is used to communicate with relational databases?">
+    **SQL (Structured Query Language)**
+
+    SQL is the universal language for relational databases. Whether you use MySQL, PostgreSQL, SQLite, or Oracle, SQL syntax stays largely the same.
+  </Accordion>
+</AccordionGroup>
+
+## Relational Database Concepts
+
+A relational database organizes all data into **tables**. Understanding three building blocks — tables, rows, and columns — is fundamental to everything that follows.
+
+### Table
+
+A table stores related information about one category of things.
+
+| Employee ID | Name   | Salary |
+|-------------|--------|--------|
+| 101         | Rahul  | 65000  |
+| 102         | Anitha | 55000  |
+
+### Row (Record)
+
+Each **row** represents one complete record — one employee, one order, one product.
+
+```
+| 101 | Rahul | 65000 |
+```
+
+This single row describes one employee entirely.
+
+### Column (Field)
+
+Each **column** represents one attribute that all records share.
+
+- Employee ID
+- Name
+- Salary
+
+<AccordionGroup>
+  <Accordion title="Practice: What does a row represent in a table?">
+    A **row** represents one complete record.
+
+    Example: one full employee entry containing their ID, name, salary, city, and department.
+  </Accordion>
+</AccordionGroup>
+
+## Primary Key
+
+A **Primary Key** uniquely identifies every row in a table. No two rows can share the same primary key value.
+
+### Characteristics
+
+- Must be **unique** across all rows
+- Cannot contain **NULL**
+- A table can have **only one** primary key
+
+| Employee ID | Name   |
+|-------------|--------|
+| 101         | Rahul  |
+| 102         | Anitha |
+
+Here, **Employee ID** is the Primary Key. No two employees can have the same ID.
+
+<Note>
+  A primary key can be a single column or a combination of columns (called a composite key).
+</Note>
+
+<AccordionGroup>
+  <Accordion title="Practice: Can two rows have the same Primary Key value?">
+    **No.**
+
+    A Primary Key must always contain **unique values**. If you try to insert a duplicate, the DBMS will reject the insert with a constraint violation error.
+  </Accordion>
+</AccordionGroup>
+
+## Foreign Key
+
+A **Foreign Key** creates a relationship between two tables. It references the Primary Key of another table.
+
+### Department Table
+
+| Department ID | Department Name |
+|---------------|-----------------|
+| 1             | Engineering     |
+| 2             | HR              |
+
+### Employee Table
+
+| Employee Name | Department ID |
+|---------------|---------------|
+| Rahul         | 1             |
+| Anitha        | 2             |
+
+The **Department ID** column in the Employee table is a Foreign Key. It points to the `department_id` Primary Key in the Department table, linking each employee to their department.
+
+<AccordionGroup>
+  <Accordion title="Practice: What does a Foreign Key reference?">
+    A Foreign Key references the **Primary Key** of another table. This connection is what creates a relationship between two tables in a relational database.
+  </Accordion>
+</AccordionGroup>
+
+## Database Relationships
+
+Relational databases support three fundamental types of relationships between tables.
+
+<Tabs>
+  <Tab title="One-to-One (1:1)">
+    One employee has exactly one passport. One passport belongs to exactly one employee.
+
+    ```text
+    Employee
+        │
+        └── Passport
+    ```
+  </Tab>
+  <Tab title="One-to-Many (1:N)">
+    One department contains many employees, but each employee belongs to only one department.
+
+    ```text
+    Engineering
+        ├── Rahul
+        ├── Kiran
+        └── Ajay
+    ```
+
+    This is the **most common** relationship in relational databases.
+  </Tab>
+  <Tab title="Many-to-Many (M:N)">
+    Many students can enroll in many courses. This requires a **junction table** to resolve the relationship.
+
+    ```text
+    Student
+        │
+    Enrollment (junction table)
+        │
+    Course
+    ```
+  </Tab>
+</Tabs>
+
+<AccordionGroup>
+  <Accordion title="Practice: Which relationship is used between Departments and Employees?">
+    **One-to-Many (1:N)**
+
+    One department can have many employees, while each employee belongs to one department. The `department_id` foreign key in the Employee table establishes this link.
+  </Accordion>
+</AccordionGroup>
+
+## Sample Database Used Throughout This Course
+
+All SQL examples in the following chapters use two tables — **Department** and **Employee**.
+
+### Department
+
+| Department ID | Department Name |
+|---------------|-----------------|
+| 1             | Engineering     |
+| 2             | HR              |
+| 3             | Sales           |
+
+### Employee
+
+| Employee ID | Employee Name | Salary | City      | Department ID |
+|-------------|---------------|--------|-----------|---------------|
+| 101         | Rahul         | 65000  | Hyderabad | 1             |
+| 102         | Anitha        | 55000  | Bengaluru | 2             |
+| 103         | Kiran         | 72000  | Hyderabad | 1             |
+| 104         | Sneha         | 50000  | Chennai   | 3             |
+| 105         | Ajay          | 80000  | Hyderabad | 1             |
+
+<Tip>
+  Every example in the chapters that follow uses this Employee Management System. Keeping these tables in mind will help you understand every query immediately.
+</Tip>

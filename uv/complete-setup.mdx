@@ -1,0 +1,310 @@
+---
+title: "Complete uv Project Setup: From Init to GitHub"
+sidebarTitle: "Complete Setup"
+description: "Follow this nine-step checklist to create, configure, and publish a Python project with uv, VS Code, environment variables, and GitHub."
+---
+
+Every new Python project you start should follow the same reliable sequence of steps. This checklist walks you through the entire workflow — from opening your terminal to having code live on GitHub — so you can repeat it confidently on every project.
+
+## New project checklist
+
+<Steps>
+
+### Open your terminal
+
+Open a terminal on your operating system:
+
+- **Mac** — Terminal app or iTerm
+- **Windows** — Windows Terminal, Command Prompt, or PowerShell
+
+### Navigate to your projects folder
+
+Move into the directory where you keep all your Python projects:
+
+```bash
+# Mac / Linux
+cd ~/Documents/Projects
+
+# Windows
+cd C:\Users\YourName\Documents\Projects
+```
+
+<Tip>
+  Create a dedicated folder for all your Python projects. Keeping them in one place makes everything easier to find and back up.
+</Tip>
+
+### Create the project
+
+Run `uv init` to scaffold a complete project in one command:
+
+```bash
+uv init my-awesome-project
+```
+
+`uv` creates the following structure immediately:
+
+```
+my-awesome-project/
+├── .gitignore        # Git ignore rules (.venv, .env, etc.)
+├── .python-version   # Specifies the Python version
+├── pyproject.toml    # Project configuration
+├── README.md         # Project description
+└── main.py           # Example entry-point file
+```
+
+<Note>
+  The `.venv` folder and `uv.lock` file are created automatically the first time you run `uv add`. You do not need to create them manually.
+</Note>
+
+### Open the project in VS Code
+
+Enter the project folder and launch VS Code:
+
+```bash
+cd my-awesome-project
+code .
+```
+
+VS Code opens with your project loaded. The Python extension activates automatically and detects the `uv`-managed virtual environment.
+
+<Note>
+  If `code .` does not work, check the Git & GitHub section of this course for VS Code path setup instructions.
+</Note>
+
+### Add your packages
+
+Open the integrated terminal in VS Code with `` Ctrl+` `` and install the packages your project needs:
+
+```bash
+# Add individual packages
+uv add requests
+uv add pandas numpy
+uv add python-dotenv
+
+# Add Jupyter kernel support (optional, for notebooks)
+uv add ipykernel
+```
+
+Each `uv add` call:
+- Downloads and installs the package into `.venv`
+- Updates `pyproject.toml` with the new dependency
+- Updates `uv.lock` with exact resolved versions
+
+### Test your setup
+
+Edit `main.py` to verify that your packages are available and your environment is working:
+
+```python
+import requests
+from dotenv import load_dotenv
+import os
+
+# Load environment variables
+load_dotenv()
+
+# Test the setup
+print("✅ Packages imported successfully!")
+
+# Test environment variable
+api_key = os.environ.get("API_KEY", "not-set")
+print(f"✅ API_KEY: {api_key}")
+
+# Test requests
+response = requests.get("https://api.github.com")
+print(f"✅ GitHub API status: {response.status_code}")
+```
+
+Run the file with `uv run`:
+
+```bash
+uv run python main.py
+```
+
+### Set up environment variables
+
+Create a `.env` file for your secrets and configuration values:
+
+```bash
+# .env  — never commit this file
+API_KEY=your-secret-key-here
+DATABASE_URL=postgresql://localhost/mydb
+DEBUG=True
+```
+
+Create a `.env.example` file so teammates know which variables are required:
+
+```bash
+# .env.example  — commit this file
+API_KEY=your-api-key-here
+DATABASE_URL=your-database-url
+DEBUG=True
+```
+
+`.env` is already listed in the `.gitignore` that `uv init` generated, so your secrets are never accidentally committed.
+
+### Initialise Git
+
+```bash
+# Initialise a Git repository
+git init
+
+# Stage all files
+git add .
+
+# Create the first commit
+git commit -m "Initial commit"
+```
+
+Git starts tracking your project. Only files not covered by `.gitignore` are staged — `.venv` and `.env` are excluded automatically.
+
+### Create a GitHub repository
+
+Push your project to GitHub to back it up and share it with others.
+
+<Tabs>
+  <Tab title="GitHub CLI (Recommended)">
+    ```bash
+    # Create a private repository and push in one step
+    gh repo create my-awesome-project --private --source=. --remote=origin --push
+
+    # Or create a public repository
+    gh repo create my-awesome-project --public --source=. --remote=origin --push
+    ```
+
+    This creates the repository on GitHub, sets up the `origin` remote, and pushes your code — all in one command.
+
+    <Note>
+      If you do not have the GitHub CLI installed yet, install it first:
+
+      **Mac:**
+      ```bash
+      brew install gh
+      ```
+
+      **Windows:**
+      ```bash
+      winget install --id GitHub.cli
+      ```
+
+      **Linux (Debian/Ubuntu):**
+      ```bash
+      curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+      sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
+      echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+      sudo apt update
+      sudo apt install gh
+      ```
+
+      Authenticate after installing:
+      ```bash
+      gh auth login
+      ```
+    </Note>
+  </Tab>
+
+  <Tab title="Git (Traditional)">
+    1. Go to [github.com](https://github.com)
+    2. Click **+** → **New repository**
+    3. Name it `my-awesome-project`
+    4. Choose **Private** or **Public**
+    5. **Do not** initialise with any files
+    6. Click **Create repository**
+
+    Then connect and push from your terminal:
+
+    ```bash
+    git remote add origin https://github.com/YOUR-USERNAME/my-awesome-project.git
+    git push -u origin main
+    ```
+  </Tab>
+</Tabs>
+
+</Steps>
+
+**You're done!** Your project is now set up locally with `uv`, tracked by Git, and backed up on GitHub.
+
+## The daily workflow
+
+Once the initial setup is complete, your day-to-day routine is straightforward:
+
+```bash
+# Make changes to your code...
+
+# Add new packages as needed
+uv add some-package
+
+# Stage and commit your changes
+git add .
+git commit -m "Add new feature"
+
+# Push to GitHub
+git push
+```
+
+<Tip>
+  **Prefer clicking to typing?** You can do all Git operations from VS Code's UI:
+
+  - **Source Control panel** (`Ctrl+Shift+G`) — stage, commit, and push with clicks
+  - **Status bar** — shows your current branch and a sync button
+  - **Command Palette** (`Ctrl+Shift+P`) — type "Git" to see every available command
+
+  See the Git & GitHub section of this course for a full walkthrough.
+</Tip>
+
+## Quick reference
+
+Use these two blocks as a cheat sheet.
+
+**One-time project setup:**
+
+```bash
+uv init project-name
+cd project-name
+code .
+git init
+git add .
+git commit -m "Initial commit"
+gh repo create project-name --private --source=. --remote=origin --push
+```
+
+**Daily development:**
+
+```bash
+uv add package-name          # Add a package
+uv run python script.py      # Run your code
+git add .                    # Stage changes
+git commit -m "message"      # Commit
+git push                     # Push to GitHub
+```
+
+## Pro tips
+
+1. **Commit often** — small, focused commits are far easier to review and revert than large ones
+2. **Write clear commit messages** — "Fix login redirect bug" is better than "updates"
+3. **Use `.env`** — never hardcode secrets or API keys directly in your source code
+4. **Keep it simple** — resist the urge to over-engineer early; add complexity only when you need it
+
+## Full commands summary
+
+Everything you need from setup to daily workflow, in one place:
+
+```bash
+# Full setup (one time per project)
+uv init my-project
+cd my-project
+code .
+uv add requests pandas python-dotenv
+uv add --dev ipykernel
+echo "API_KEY=your-key" > .env
+git init
+git add .
+git commit -m "Initial commit"
+gh repo create my-project --private --source=. --remote=origin --push
+
+# Daily workflow
+uv add package-name          # Add packages
+uv run python script.py      # Run code
+git add .                    # Stage changes
+git commit -m "message"      # Commit
+git push                     # Push to GitHub
+```

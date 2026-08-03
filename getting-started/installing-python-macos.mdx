@@ -1,0 +1,201 @@
+---
+title: "Installing Python on macOS Step by Step"
+sidebarTitle: "macOS Install"
+description: "Install the latest Python on your Mac using the official .pkg installer or Homebrew, then verify the installation in Terminal."
+icon: "apple"
+---
+
+macOS ships with an older Python intended for system use, but you need a fresh, up-to-date Python 3 installation for AI development. This guide walks you through downloading the official installer, running it, and verifying that everything works correctly.
+
+<Steps>
+  <Step title="Check what you already have">
+    Open Terminal first:
+    - Press `Cmd + Space` to open Spotlight
+    - Type **Terminal** and press **Enter**
+    - Or find Terminal in **Applications → Utilities**
+
+    Then check the current Python version:
+
+    ```bash
+    python3 --version
+    ```
+
+    If you see a recent Python 3 version, you may already be set. Otherwise, continue to the next step.
+
+    <Note>
+      Some Mac users can use just `python` instead of `python3`, but this depends on your system configuration. When in doubt, always use `python3`.
+    </Note>
+  </Step>
+
+  <Step title="Download the installer">
+    1. Go to [python.org/downloads](https://www.python.org/downloads/)
+    2. The site detects macOS and shows the latest release automatically
+    3. Click the download button to get the `.pkg` installer
+
+    <Tip>
+      Always download from python.org to ensure you get the official, secure version.
+    </Tip>
+  </Step>
+
+  <Step title="Run the installer">
+    1. Open the downloaded `.pkg` file
+    2. Click **Continue** through the introduction and license screens
+    3. Click **Agree** to accept the license
+    4. Click **Install** — you will be prompted for your Mac password
+    5. Wait for the installation to complete
+    6. Click **Close** when you see "The installation was successful"
+  </Step>
+
+  <Step title="Verify the installation">
+    Open a **new** Terminal window (this is important — the existing window won't see the new Python yet) and run:
+
+    ```bash
+    python3 --version
+    ```
+
+    You should see the version you just installed, for example:
+
+    ```
+    Python 3.13.5
+    ```
+  </Step>
+
+  <Step title="Test Python interactively">
+    Start the Python REPL:
+
+    ```bash
+    python3
+    ```
+
+    You will see output like:
+
+    ```
+    Python 3.13.5 (v3.13.5:0fa1754080, Jul 29 2025, 09:45:56) [Clang 15.0.0] on darwin
+    Type "help", "copyright", "credits" or "license" for more information.
+    >>>
+    ```
+
+    Try your first Python command:
+
+    ```python
+    print("Hello from Python!")
+    ```
+
+    Press **Enter** and you should see:
+
+    ```
+    Hello from Python!
+    ```
+
+    To exit Python, type `exit()` and press **Enter**, or press `Ctrl + D`.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="'python3' command not found" icon="circle-exclamation">
+    The Terminal may not see the new installation yet.
+
+    **Solution 1** — close Terminal completely and open a fresh window.
+
+    **Solution 2** — check whether Python is installed but not in PATH:
+    ```bash
+    ls /Library/Frameworks/Python.framework/Versions/
+    ```
+
+    **Solution 3** — add Python to your PATH manually:
+    ```bash
+    echo 'export PATH="/Library/Frameworks/Python.framework/Versions/Current/bin:$PATH"' >> ~/.zshrc
+    source ~/.zshrc
+    ```
+  </Accordion>
+
+  <Accordion title="'python' command doesn't work" icon="code">
+    This is normal on macOS. You have three options:
+
+    **Option 1** — always use `python3` (recommended).
+
+    **Option 2** — create an alias:
+    ```bash
+    echo 'alias python=python3' >> ~/.zshrc
+    echo 'alias pip=pip3' >> ~/.zshrc
+    source ~/.zshrc
+    ```
+
+    **Option 3** — check whether the installer created a `python` symlink:
+    ```bash
+    which python
+    ```
+  </Accordion>
+
+  <Accordion title="SSL / Certificate errors" icon="lock">
+    You forgot to install certificates after installation. Fix it by running:
+    ```bash
+    /Applications/Python\ 3.*/Install\ Certificates.command
+    ```
+
+    Or install certificates manually:
+    ```bash
+    pip3 install --upgrade certifi
+    ```
+  </Accordion>
+
+  <Accordion title="Multiple Python versions installed" icon="circle-exclamation">
+    **See all installed versions**:
+    ```bash
+    ls -la /usr/local/bin/python*
+    ```
+
+    **Use a specific version**:
+    ```bash
+    python3.13 --version
+    python3.12 --version
+    ```
+
+    **Set a default** (example for 3.13):
+    ```bash
+    ln -s -f /usr/local/bin/python3.13 /usr/local/bin/python3
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Alternative: Homebrew installation
+
+If you prefer using a package manager, you can install Python via Homebrew instead of the official installer.
+
+<Steps>
+  <Step title="Install Homebrew">
+    ```bash
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    ```
+  </Step>
+
+  <Step title="Install Python">
+    ```bash
+    brew install python@3
+    ```
+  </Step>
+
+  <Step title="Verify the installation">
+    ```bash
+    python3 --version
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Homebrew Python may use different paths from the official installer, but both work perfectly well for development.
+</Note>
+
+## Next steps
+
+Python is now installed on your Mac. Let's set up your code editor.
+
+<Card
+  title="Continue to VS Code Introduction"
+  icon="arrow-right"
+  href="/getting-started/vscode-introduction"
+>
+  Install and configure Visual Studio Code for Python development.
+</Card>
