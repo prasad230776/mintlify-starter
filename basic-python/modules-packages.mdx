@@ -1,5 +1,5 @@
 ---
-title: "Python Modules & Packages: Organise Your Code"
+title: "Python Modules & Packages: Organise and Reuse Code"
 sidebarTitle: Modules & Packages
 description: "Learn to create and import modules, build packages with __init__.py, use the Standard Library, and make HTTP requests with the requests library."
 ---
@@ -246,3 +246,28 @@ print("Response JSON:", post_response.json())
 <Tip>
 Use the `json=` parameter in `requests.post()` to automatically serialise a dictionary to JSON and set the correct `Content-Type` header in one step.
 </Tip>
+
+---
+
+## Practice and Exercises
+
+Reinforce what you have learned in this section — creating modules and packages, using Standard Library utilities, and making HTTP requests — with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice importing local module files, filesystem navigation with `pathlib`, retrieving environment variables with `os`, date-time formatting, UUID generation, JSON parsing, and GET and POST API requests.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Modules_Packages_Practice.ipynb)
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises including programmatic module creation, `pathlib` subdirectories, setting environment variables, datetime delta offsets, JSON formatting, and HTTP API parsing.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Modules_Packages_Exercises.ipynb)
+  </Card>
+</CardGroup>

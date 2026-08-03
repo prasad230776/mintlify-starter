@@ -1,5 +1,5 @@
 ---
-title: "Pydantic Settings: Type-Safe App Configuration"
+title: "Pydantic Settings: Type-Safe Configuration from .env Files"
 sidebarTitle: "Pydantic Settings"
 description: "Replace raw os.getenv() calls with BaseSettings to get automatic type parsing, .env file support, secret masking, and validated configuration objects."
 ---
@@ -256,3 +256,42 @@ def get_settings() -> Settings:
 | `lru_cache` | Ensures settings are loaded only once for the entire application |
 
 Pydantic Settings is the recommended way to manage configuration in FastAPI, and it is a standard practice in every modern Python application.
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice defining environment settings classes using `BaseSettings` and loading configurations with custom `env_prefix` settings.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Pydantic_Settings_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises mapping environment variables to `DatabaseSettings` instances.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Pydantic_Settings_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+You now know how to manage configuration safely with Pydantic Settings. Continue to the next chapter to learn about structuring and handling Python projects.
+
+<Card
+  title="Project Handling"
+  icon="arrow-right"
+  href="practical-python/project-handling"
+>
+  Learn how to structure projects and manage dependencies
+</Card>

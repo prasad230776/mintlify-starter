@@ -1,5 +1,5 @@
 ---
-title: "Comprehensions, Iterators, and Generators"
+title: "Python Comprehensions, Iterators, and Generator Functions"
 sidebarTitle: "Comprehensions"
 description: "Write expressive Pythonic code using list, dict, and set comprehensions, the iterator protocol, and memory-efficient generator functions."
 ---
@@ -179,3 +179,42 @@ The code before `yield` acts as setup, the yielded value is bound to the `as` va
 | Reusable | Yes — can iterate multiple times | No — exhausted after one pass |
 | Speed (first value) | Slower (builds whole list) | Faster (yields immediately) |
 | Best for | Small-to-medium datasets | Large or infinite sequences |
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice creating list transformations, dictionary mappings, set aggregations, custom iterable objects, yield generators, lazy-evaluated expressions, and custom context managers.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Comprehensions_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises on filtering capitalized list items, dictionary character mapping, custom even sequence iterator classes, and managed file context wrappers.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Comprehensions_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+Now let's explore Functional Programming paradigms in Python, including `map`, `filter`, and `reduce` operations.
+
+<Card
+  title="Functional Programming"
+  icon="arrow-right"
+  href="advanced-python/functional-programming"
+>
+  Learn map, filter, and reduce functions
+</Card>

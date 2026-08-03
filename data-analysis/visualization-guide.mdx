@@ -1,7 +1,7 @@
 ---
-title: "Data Visualization Guide — Univariate to Multivariate Analysis"
+title: "Data Visualization Guide — Matplotlib, Seaborn, and Pandas"
 sidebarTitle: "Viz Guide"
-description: "A comprehensive guide to univariate, bivariate, and multivariate analysis using Matplotlib and Seaborn on real student performance data."
+description: "A practical guide to choosing Matplotlib, Seaborn, or Pandas plotting, and performing univariate, bivariate, and multivariate data analysis."
 ---
 
 Visualizing your data is one of the most critical steps in Data Science and Machine Learning. Before you build any model, you need to understand what your data looks like — its distributions, outliers, correlations, and patterns. The right chart can reveal insights in seconds that would take hours of arithmetic to surface.
@@ -14,7 +14,7 @@ This guide walks through the three main types of data analysis using **Matplotli
 
 ---
 
-## When to Use Matplotlib vs. Seaborn
+## When to Use Matplotlib vs. Seaborn vs. Pandas Plotting
 
 Before diving into examples, understanding when to reach for each library saves time.
 
@@ -32,6 +32,26 @@ Before diving into examples, understanding when to reach for each library saves 
     - You need automatic data aggregation in charts (e.g., `barplot` computes means automatically)
     - You are doing exploratory data analysis (EDA) quickly
     - You want beautiful defaults without manual styling
+  </Tab>
+  <Tab title="Use Pandas Plotting when…">
+    Pandas DataFrames have a built-in `.plot()` method that wraps Matplotlib. It is ideal for rapid sanity checks directly on your DataFrame without importing Matplotlib or Seaborn explicitly.
+
+    ```python
+    # Quick line plot directly from a DataFrame column
+    df['exam_score'].plot(kind='line', title='Exam Scores')
+
+    # Bar chart from a value_counts result
+    df['placement_status'].value_counts().plot(kind='bar', color='steelblue')
+    ```
+
+    Use Pandas plotting when you want the **fastest possible chart** during data exploration. For presentation-quality output or statistical context, switch to Seaborn or Matplotlib.
+
+    | Scenario | Best Choice |
+    |----------|-------------|
+    | Quick sanity check on a column | `df.plot()` (Pandas) |
+    | Statistical EDA with aggregation | Seaborn |
+    | Full layout control or custom charts | Matplotlib |
+    | Combine statistical + fine-tuned visuals | Seaborn + Matplotlib together |
   </Tab>
   <Tab title="Use Both Together">
     Seaborn is built on Matplotlib. You can use `sns.*` to create the chart and then use `plt.*` calls to add titles, adjust labels, save the figure, or combine it with other subplots.

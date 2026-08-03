@@ -1,5 +1,5 @@
 ---
-title: "Python Internals: Memory and Object Model"
+title: "Python Internals: Memory Management and Object Model"
 sidebarTitle: "Python Internals"
 description: "Understand how Python manages memory, handles object identity, tracks references, and distinguishes mutable from immutable types under the hood."
 ---
@@ -169,3 +169,42 @@ print(sys.getrefcount(a))  # Output: 3
     Python tracks how many names point to each object. When the count reaches 0 the object is freed. Circular references require the generational garbage collector to clean up.
   </Accordion>
 </AccordionGroup>
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice defining mutable and immutable objects, tracking `id()` values, appending mutable sub-items inside tuples, comparing equal values vs. identities, and tracking reference counts.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Python_Internals_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises on extending mutable lists, editing nested tuple elements, evaluating dictionary identities, and verifying small integer cache limits.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Python_Internals_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+Now that you understand Python's internal memory model, let's look at how functions are first-class objects, how closures capture scope, and how to write custom decorators.
+
+<Card
+  title="Advanced Functions"
+  icon="arrow-right"
+  href="advanced-python/functions"
+>
+  Master lambdas, closures, and decorators
+</Card>

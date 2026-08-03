@@ -1,7 +1,7 @@
 ---
-title: "Python Type Hints: Annotating Your Code"
-sidebarTitle: "Type Hints"
-description: "Learn how to annotate variables, functions, and collections with Python type hints to improve readability, IDE support, and compatibility with validation tools."
+title: "Python Type Hints: Annotating Variables and Functions"
+sidebarTitle: "Python Type Hints"
+description: "Add type annotations to Python variables and functions to improve readability, enable IDE autocomplete, and prepare your code for Pydantic validation."
 ---
 
 Type hints let you declare the *expected* type of a variable, function parameter, or return value directly in your code. Python itself does not enforce them at runtime — they are documentation that your IDE, type checkers like `mypy`, and validation libraries like Pydantic all understand. Adding type hints to your code makes it significantly easier to read, refactor, and maintain.
@@ -207,3 +207,42 @@ prices: list[float] = "definitely not a list"
 ```
 
 Type hints are hints. They do not prevent incorrect data from flowing through your program. This is exactly where **Pydantic** comes in — it reads your type hints and *actually validates* data against them at runtime, raising a clear error the moment something doesn't match.
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice declaring basic variable type hints, annotating function parameters and return types, and working with modern union and optional types.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Type_Hints_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises annotating function signatures and handling optional and union input parameters.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Type_Hints_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+Now that you understand type hints, let's use them with Pydantic to create your first validated data model.
+
+<Card
+  title="Introduction to Pydantic"
+  icon="arrow-right"
+  href="pydantic/introduction"
+>
+  Learn runtime data validation with Pydantic
+</Card>

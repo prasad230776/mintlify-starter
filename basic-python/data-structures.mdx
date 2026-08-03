@@ -1,5 +1,5 @@
 ---
-title: "Python Data Structures: Lists, Dicts & More"
+title: "Python Data Structures: Lists, Dicts, Sets and More"
 sidebarTitle: Data Structures
 description: "Explore Python's core data structures — strings, lists, tuples, sets, dictionaries, and deque — with practical examples and key nuances."
 ---
@@ -125,7 +125,7 @@ print("-".join(languages))
 
 Output:
 
-```
+```text
 ['Python', 'Java', 'C++']
 Python-Java-C++
 ```
@@ -303,7 +303,7 @@ print(numbers)
 
 Output:
 
-```
+```text
 {10, 20, 30}
 ```
 
@@ -499,3 +499,28 @@ print(dq)
 <Note>
 `deque` stands for **double-ended queue**. It supports fast `O(1)` insertion and deletion from both ends, maintains element order, and allows duplicates. Prefer `deque` over `list` when you frequently add or remove elements from the **beginning** of a collection. It is also ideal for implementing queues, stacks, and sliding-window algorithms.
 </Note>
+
+---
+
+## Practice and Exercises
+
+Reinforce what you have learned in this section — strings, lists, tuples, sets, dictionaries, and deques — with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice string operations, slicing and indexing, list methods, tuple packing and unpacking, set operations, dictionary methods and comprehensions, and double-ended queues.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Data_Structures_Practice.ipynb)
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises including string formatting and reversal, list and dictionary comprehensions, tuple coordinate unpacking, set mathematical operations, and deque rotation queues.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Data_Structures_Exercises.ipynb)
+  </Card>
+</CardGroup>

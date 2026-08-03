@@ -1,5 +1,5 @@
 ---
-title: "Advanced Functions: Lambdas, Closures, Decorators"
+title: "Advanced Functions: Lambdas, Closures, and Decorators"
 sidebarTitle: "Functions"
 description: "Treat functions as first-class objects, write concise lambdas, capture state with closures, and extend behavior non-intrusively with decorators."
 ---
@@ -211,3 +211,42 @@ add_numbers(10, 20)
 <Tip>
   In production code, wrap your inner `wrapper` function with `@functools.wraps(func)` to preserve the original function's `__name__`, `__doc__`, and other metadata. Without it, decorated functions lose their identity.
 </Tip>
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice passing functions as arguments, defining single-expression anonymous lambdas, sorting coordinates dynamically, building closure scopes, and applying custom decorators.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Advanced_Functions_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises on higher-order operations, sorting product list prices using lambda keys, creating greeting closure builders, and writing bold-formatting decorators.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Advanced_Functions_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+Now let's explore Pythonic programming patterns: comprehensions, the iterator protocol, generators, and context managers.
+
+<Card
+  title="Comprehensions"
+  icon="arrow-right"
+  href="advanced-python/comprehensions"
+>
+  Learn comprehensions, iterators, and generators
+</Card>

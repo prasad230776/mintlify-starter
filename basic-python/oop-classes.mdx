@@ -1,5 +1,5 @@
 ---
-title: "Object-Oriented Programming with Python Classes"
+title: "Python OOP: Classes, Inheritance and Encapsulation"
 sidebarTitle: OOP & Classes
 description: "Build Python classes with constructors, inheritance, encapsulation, properties, abstract base classes, and understand class vs instance variables."
 ---
@@ -43,7 +43,7 @@ student1.study()
 
 Output:
 
-```
+```text
 Alice
 20
 My name is Alice.
@@ -376,3 +376,28 @@ Here `category` is a class variable (Pydantic ignores it as a model field) and `
 <Tip>
 Using `ClassVar` makes your intent explicit and prevents frameworks like Pydantic and dataclasses from treating the attribute as an instance field. It is always the recommended approach.
 </Tip>
+
+---
+
+## Practice and Exercises
+
+Reinforce what you have learned in this section — classes and instances, instance/class/static methods, inheritance, encapsulation, properties, abstract base classes, and introspection — with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice class instantiation, defining instance, class, and static methods, class inheritance, custom `__init_subclass__` hooks, protected and private encapsulation, properties, ABC templates, and instance and class introspection.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/OOP_Classes_Practice.ipynb)
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises including car factories, string parsers, department managers, secure bank accounts, notification dispatchers, and class metadata scanners.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/OOP_Classes_Exercises.ipynb)
+  </Card>
+</CardGroup>

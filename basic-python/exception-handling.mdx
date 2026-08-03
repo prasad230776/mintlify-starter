@@ -148,3 +148,28 @@ except InsufficientBalanceError as error:
 <Tip>
 Build a hierarchy of custom exceptions for large applications. For example, define a base `AppError` class, then inherit domain-specific errors from it. This lets callers catch all application errors with a single `except AppError` clause if needed.
 </Tip>
+
+---
+
+## Practice and Exercises
+
+Reinforce what you have learned in this section — try-except blocks, handling multiple errors, else and finally, raising exceptions, and writing custom exceptions — with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice catching `ValueError`, handling multiple exceptions such as division by zero and missing files, using `else` and `finally`, raising validation errors, and subclassing `Exception` for custom error types.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Exception_Handling_Practice.ipynb)
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises including a safe division function, config file loader with cleanup, input username verification, and a custom email domain exception.
+
+    [🚀 Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Exception_Handling_Exercises.ipynb)
+  </Card>
+</CardGroup>

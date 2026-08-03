@@ -1,5 +1,5 @@
 ---
-title: "Working with Text, JSON, and CSV Files"
+title: "Reading and Writing Text, JSON, and CSV Files in Python"
 sidebarTitle: "Working with Data"
 description: "Read, write, and process the three most common data formats — plain text, JSON, and CSV — using only Python's built-in standard library tools."
 ---
@@ -171,3 +171,42 @@ with open("inventory.csv", "w", newline="") as file:
 | Python module | Built-in `open()` | `json` | `csv` |
 | Human-readable | Yes | Yes (with `indent`) | Yes |
 | Nested data | No | Yes | No |
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice writing files, reading entire files, looping line-by-line, formatting JSON strings, writing JSON properties to local files, reading CSV rows as lists or dictionaries, and constructing CSV databases using `DictWriter`.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/fastapi-course/blob/master/public/notebooks/basics_exercises/Working_With_Data_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises on writing uppercase text filters, serializing application user settings, dumping store inventory products, and calculating marks averages from student records.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/fastapi-course/blob/master/public/notebooks/basics_exercises/Working_With_Data_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+Now that you know how to work with data formats, let's learn how to manage secrets and configuration outside your source code with `.env` files.
+
+<Card
+  title="Managing Secrets with .env Files"
+  icon="arrow-right"
+  href="advanced-python/dotenv"
+>
+  Keep API keys and configuration out of your source code
+</Card>

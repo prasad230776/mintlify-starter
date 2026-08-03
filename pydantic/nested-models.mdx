@@ -1,7 +1,7 @@
 ---
-title: "Pydantic Nested Models and Complex Structures"
+title: "Pydantic Nested Models: Hierarchical Data and Composition"
 sidebarTitle: "Nested Models"
-description: "Model real-world hierarchical data by embedding Pydantic models inside other models, handling lists of models, optional nesting, and self-referencing trees."
+description: "Compose Pydantic models inside other models to handle hierarchical data, lists of models, optional nesting, and recursive tree structures."
 ---
 
 Real-world data rarely comes flat. An order contains items. A user has an address. A company has departments with employees. Pydantic handles nested structures naturally — you use one model as a field type in another, and Pydantic validates the entire hierarchy in one step.
@@ -289,3 +289,42 @@ print(data)
 | Optional nested model | Declare `field: ModelType \| None = None` — absent means `None` |
 | Deep nesting | Chain models any number of levels deep |
 | Serialization | `model_dump()` recursively converts the entire hierarchy to a dict |
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice nesting models for complex and hierarchical data types, and converting models using `model_dump()` and `model_dump_json()`.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Nested_Models_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises modeling user profiles and address schemas using nested dictionary structures.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Nested_Models_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+You can now handle complex data structures. Next, let's learn how to manage application configuration with Pydantic Settings.
+
+<Card
+  title="Pydantic Settings"
+  icon="arrow-right"
+  href="pydantic/pydantic-settings"
+>
+  Learn how to manage environment-based application configuration
+</Card>

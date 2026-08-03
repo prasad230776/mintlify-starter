@@ -1,5 +1,5 @@
 ---
-title: "Your First Pydantic Model with BaseModel"
+title: "Your First Pydantic Model: BaseModel, Validation, and JSON"
 sidebarTitle: "First Model"
 description: "Create your first Pydantic BaseModel, understand type coercion and validation, and learn to convert models to dictionaries, JSON, and back."
 ---
@@ -344,3 +344,42 @@ user = StrictUser(name="Alice", age="25")
   print(user2.tags)  # [] — not affected
   ```
 </Note>
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice defining dataclasses, building your first Pydantic `BaseModel`, testing type coercion, handling `ValidationError`s, and working with strict vs. lax validation modes.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Your_First_Model_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises defining customized dataclasses, verifying object equality, and creating Pydantic schemas that support type coercion.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Your_First_Model_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+Now you know how to create basic models. Let's learn how to add validation rules and constraints to your fields.
+
+<Card
+  title="Validation and Fields"
+  icon="arrow-right"
+  href="pydantic/validation-and-fields"
+>
+  Learn how to add validation rules and constraints to your fields
+</Card>

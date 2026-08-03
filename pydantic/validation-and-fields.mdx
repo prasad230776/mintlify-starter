@@ -1,7 +1,7 @@
 ---
 title: "Pydantic Validation: Fields, Constraints, and Validators"
 sidebarTitle: "Validation & Fields"
-description: "Add string length limits, numeric ranges, regex patterns, and custom business logic validators to your Pydantic model fields using Field and field_validator."
+description: "Add string length limits, numeric ranges, regex patterns, and custom validators to Pydantic fields using Field() and field_validator."
 ---
 
 Pydantic validates types automatically — but real-world requirements go further. An email must follow a valid format. An age must be positive. A username must be 3 to 20 characters. A price cannot be negative. The `Field()` function and custom validators give you precise control over what data your models accept.
@@ -260,3 +260,42 @@ Without `ClassVar`, Pydantic would include `school` as a model field with a defa
 | `name: str` | Required model field |
 | `age: int = 18` | Model field with default value |
 | `school: ClassVar[str] = "ABC"` | Class attribute — not a field, not serialized |
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice setting up numeric constraints, string constraints, descriptions, defaults using `Field()`, and implementing custom validators with `@field_validator`.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Validation_and_Fields_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your knowledge with hands-on exercises defining `Field` value ranges, metadata descriptions, and writing custom validation conditions.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Validation_and_Fields_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+You know how to validate individual fields. Next, let's learn how to handle complex data with nested models.
+
+<Card
+  title="Nested Models"
+  icon="arrow-right"
+  href="pydantic/nested-models"
+>
+  Learn how to handle complex, nested data structures
+</Card>

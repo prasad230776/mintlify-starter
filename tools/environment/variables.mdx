@@ -12,8 +12,8 @@ Consider what happens when you hardcode sensitive values directly in your script
 
 ```python
 # BAD: Never hardcode sensitive data in your source files!
-api_key = "sk-1234567890abcdef"   # Anyone who reads this file can steal it
-database = "production_database"  # You'd need to edit code to change environments
+api_key = "sk-your-real-key-here"   # Anyone who reads this file can steal it
+database = "production_database"     # You'd need to edit code to change environments
 ```
 
 This creates three serious problems:
@@ -44,15 +44,15 @@ You can set environment variables temporarily for a single terminal session:
 
 ```bash
 # macOS / Linux
-export API_KEY=sk-1234567890abcdef
+export API_KEY=your_api_key_here
 python app.py
 
 # Windows Command Prompt
-set API_KEY=sk-1234567890abcdef
+set API_KEY=your_api_key_here
 python app.py
 
 # Windows PowerShell
-$env:API_KEY="sk-1234567890abcdef"
+$env:API_KEY="your_api_key_here"
 python app.py
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: "Advanced OOP: Metaclasses and Dunder Methods"
+title: "Advanced OOP: ABCs, Metaclasses, and Dunder Methods"
 sidebarTitle: "Advanced OOP"
 description: "Explore abstract base classes, metaclasses, dunder methods, dynamic class creation, and how frameworks like FastAPI and SQLAlchemy use these internals."
 ---
@@ -227,3 +227,42 @@ Advanced OOP mechanics are the backbone of modern Python frameworks:
     - FastAPI intercepts HTTP requests, passes them through Pydantic schemas, and raises detailed errors before your endpoint function ever runs.
   </Accordion>
 </AccordionGroup>
+
+---
+
+## Practice & Exercises
+
+Reinforce what you have learned with these interactive notebooks:
+
+<CardGroup cols={2}>
+  <Card
+    title="Follow-Along Practice"
+    icon="laptop-code"
+  >
+    Practice creating abstract classes, hooking `__new__`, dynamically creating classes with `type()`, and inspecting `__annotations__`.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Advanced_OOP_Practice.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+  <Card
+    title="Practice Exercises"
+    icon="pen-to-square"
+  >
+    Test your advanced OOP understanding with custom exercises on interface enforcement and metaclass inspectors.
+
+    [🚀 Open in Colab](https://colab.research.google.com/github/prasad230776/python4ai/blob/master/public/notebooks/basics_exercises/Advanced_OOP_Exercises.ipynb) — notebooks are also available on the [Course Resources](/getting-started/course-resources) page.
+  </Card>
+</CardGroup>
+
+---
+
+## What's Next?
+
+Now let's learn how to validate your data using type hints, dataclasses, and Pydantic.
+
+<Card
+  title="Introduction to Pydantic"
+  icon="arrow-right"
+  href="pydantic/introduction"
+>
+  Learn runtime type validation and Pydantic models
+</Card>
